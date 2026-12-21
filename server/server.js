@@ -5,6 +5,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { URL } = require('node:url');
 
+// Load local .env file when present (Node 22+); does not override existing env vars.
+const ENV_FILE = path.resolve(__dirname, '..', '.env');
+if (typeof process.loadEnvFile === 'function' && fs.existsSync(ENV_FILE)) {
+  try {
+    process.loadEnvFile(ENV_FILE);
+  } catch (err) {
+    console.warn(`[FITZONE ENV] Failed to load .env file: ${err.message}`);
+  }
+}
+
 const { initDatabase, generateCode } = require('./db');
 const {
   SESSION_TTL_MS,
@@ -28,6 +38,11 @@ const {
   validateRegistrationPayload,
   toCsv
 } = require('./validation');
+const {
+  getEmailConfigStatus,
+  sendRegistrationNotification,
+  sendEnquiryNotification
+} = require('./mailer');
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '127.0.0.1';
@@ -154,6 +169,32 @@ function logAudit(adminId, action, entityType = '', entityId = '', details = '')
     INSERT INTO audit_logs (admin_id, action, entity_type, entity_id, details)
     VALUES (?, ?, ?, ?, ?)
   `).run(adminId || null, action, entityType, String(entityId || ''), details);
+}
+
+function recordEmailAudit(entityType, entityId, code, result) {
+  try {
+    if (result && result.sent) {
+      logAudit(
+        null,
+        'email_notification_sent',
+        entityType,
+        entityId,
+        `${code} -> sent via ${result.provider} (id: ${result.id || 'n/a'}, to: ${result.to || 'owner'})`
+      );
+    } else if (result && result.skipped) {
+      logAudit(null, 'email_notification_skipped', entityType, entityId, `${code} -> ${result.reason}`);
+    } else {
+      logAudit(
+        null,
+        'email_notification_failed',
+        entityType,
+        entityId,
+        `${code} -> ${result?.reason || 'Unknown error'}`
+      );
+    }
+  } catch (err) {
+    console.error('[FITZONE AUDIT ERROR] Could not record email notification audit log:', err.message);
+  }
 }
 
 function serveStaticFile(req, res, pathname) {
@@ -413,6 +454,13 @@ async function handleApiRequest(req, res, urlObj) {
           result.data.consent
         );
 
+      const savedEnquiry = db
+        .prepare('SELECT * FROM enquiries WHERE id = ?')
+        .get(Number(info.lastInsertRowid));
+
+      const emailResult = await sendEnquiryNotification(savedEnquiry);
+      recordEmailAudit('enquiry', info.lastInsertRowid, refCode, emailResult);
+
       return sendJson(res, 201, {
         ok: true,
         id: Number(info.lastInsertRowid),
@@ -467,6 +515,13 @@ async function handleApiRequest(req, res, urlObj) {
           result.data.medicalNote,
           result.data.consent
         );
+
+      const savedRegistration = db
+        .prepare('SELECT * FROM registrations WHERE id = ?')
+        .get(Number(info.lastInsertRowid));
+
+      const emailResult = await sendRegistrationNotification(savedRegistration);
+      recordEmailAudit('registration', info.lastInsertRowid, regCode, emailResult);
 
       return sendJson(res, 201, {
         ok: true,
@@ -769,9 +824,15 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
+  const emailStatus = getEmailConfigStatus();
   console.log(`\nFITZONE server running at http://${HOST}:${PORT}`);
   console.log(`Admin portal: http://${HOST}:${PORT}/admin`);
   console.log(`SQLite database: ${dbPath}`);
+  if (emailStatus.configured) {
+    console.log(`Owner email notifications: ENABLED (provider: ${emailStatus.provider})`);
+  } else {
+    console.warn(`Owner email notifications: DISABLED (missing: ${emailStatus.missing.join(', ')})`);
+  }
   if (bootstrapInfo) {
     console.log('\n--- Initial Admin Account Created ---');
     console.log(`Email:    ${bootstrapInfo.email}`);

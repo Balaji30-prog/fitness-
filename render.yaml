@@ -17,6 +17,14 @@ services:
         sync: false
       - key: FITZONE_ADMIN_PASSWORD
         sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: OWNER_NOTIFICATION_EMAIL
+        sync: false
+      - key: EMAIL_FROM
+        value: "FITZONE <onboarding@resend.dev>"
+      - key: EMAIL_TIMEZONE
+        value: "Asia/Kolkata"
     disks:
       - name: fitzone-data
         mountPath: /var/lib/fitzone
