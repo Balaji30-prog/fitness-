@@ -1,0 +1,12 @@
+{
+  "name": "fitzone-gym",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FITZONE gym website and admin backend",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server/server.js"
+  }
+}

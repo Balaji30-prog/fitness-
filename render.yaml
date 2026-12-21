@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: fitzone-gym
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: HOST
+        value: 0.0.0.0
+      - key: FITZONE_DB_PATH
+        value: /var/lib/fitzone/fitzone.db
+      - key: FITZONE_ADMIN_EMAIL
+        sync: false
+      - key: FITZONE_ADMIN_PASSWORD
+        sync: false
+    disks:
+      - name: fitzone-data
+        mountPath: /var/lib/fitzone
+        sizeGB: 1

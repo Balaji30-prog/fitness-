@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+# Update with your production domain
+# Sitemap: https://your-domain.com/sitemap.xml
