@@ -275,6 +275,20 @@
             );
           }
         } catch (err) {
+          if (err.fields) {
+            Object.entries(err.fields).forEach(([key, msg]) => {
+              const map = {
+                fullName: 'reg-name',
+                phone: 'reg-phone',
+                email: 'reg-email',
+                membershipPlan: 'reg-plan',
+                preferredStartDate: 'reg-start',
+                emergencyContact: 'reg-emergency',
+                consent: 'reg-consent'
+              };
+              if (map[key]) setFieldError(regForm, map[key], msg);
+            });
+          }
           showFeedback(regFeedback, 'error', err.message || 'Unable to store registration right now.');
         } finally {
           submitBtn.disabled = false;

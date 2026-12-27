@@ -83,7 +83,7 @@ function setSecurityHeaders(res, isApi = false) {
   } else {
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'self'; img-src 'self' data: https:; media-src 'self' https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'self'; frame-src 'self' https://www.google.com https://maps.google.com; connect-src 'self'"
+      "default-src 'self'; img-src 'self' data: https:; media-src 'self' https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; script-src 'self'; frame-src 'self' https://www.google.com https://maps.google.com; connect-src 'self'"
     );
   }
 }
