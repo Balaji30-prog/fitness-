@@ -4,3 +4,5 @@ server/data/*.db-shm
 server/data/*.db-wal
 *.log
 .env
+.env.*
+!.env.example

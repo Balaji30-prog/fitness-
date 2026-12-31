@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="FITZONE brand mark">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="LEE Gym brand mark">
   <rect width="64" height="64" rx="4" fill="#090B09"/>
   <rect x="2" y="2" width="60" height="60" rx="3" stroke="#292F29" stroke-width="2"/>
-  <path d="M16 14H48L44.5 23H26V30H41L38 38.5H26V50H16V14Z" fill="#B6FF00"/>
-  <path d="M39 43H49L45.5 50H35.5L39 43Z" fill="#FFFFFF"/>
+  <path d="M14 27h5v10h-5zM20 21h6v22h-6zM27 29h10v6H27zM38 21h6v22h-6zM45 27h5v10h-5z" fill="#B6FF00"/>
 </svg>

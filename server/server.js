@@ -15,7 +15,8 @@ if (typeof process.loadEnvFile === 'function' && fs.existsSync(ENV_FILE)) {
   }
 }
 
-const { initDatabase, generateCode } = require('./db');
+const { generateCode } = require('./db');
+const { initMongoDatabase } = require('./mongo-db');
 const {
   SESSION_TTL_MS,
   hashPassword,
@@ -24,10 +25,7 @@ const {
   hashToken,
   extractToken,
   buildSessionCookie,
-  clearSessionCookie,
-  checkRateLimit,
-  recordFailedLogin,
-  clearFailedLogin
+  clearSessionCookie
 } = require('./auth');
 const {
   ENQUIRY_STATUSES,
@@ -71,7 +69,20 @@ const MIME_TYPES = {
 
 const BLOCKED_PREFIXES = ['/server', '/supabase', '/node_modules', '/.git'];
 
-const { db, dbPath, bootstrapInfo } = initDatabase();
+let db, dbPath, bootstrapInfo, databaseInitialization;
+
+function ensureDatabase() {
+  if (!databaseInitialization) {
+    databaseInitialization = initMongoDatabase().then(initialized => {
+      ({ db, dbPath, bootstrapInfo } = initialized);
+      return initialized;
+    }).catch(error => {
+      databaseInitialization = undefined;
+      throw error;
+    });
+  }
+  return databaseInitialization;
+}
 
 function setSecurityHeaders(res, isApi = false) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -99,6 +110,19 @@ function sendJson(res, statusCode, payload, extraHeaders = {}) {
 }
 
 function readJsonBody(req) {
+  // Vercel's Node runtime may already have parsed the request body.
+  if (req.body !== undefined) {
+    try {
+      const raw = Buffer.isBuffer(req.body) ? req.body.toString('utf8') : req.body;
+      const serialized = typeof raw === 'string' ? raw : JSON.stringify(raw);
+      if (Buffer.byteLength(serialized || '') > MAX_BODY_BYTES) {
+        return Promise.reject(Object.assign(new Error('Request body too large.'), { statusCode: 413 }));
+      }
+      return Promise.resolve(typeof raw === 'string' ? JSON.parse(raw || '{}') : raw || {});
+    } catch {
+      return Promise.reject(Object.assign(new Error('Invalid JSON payload.'), { statusCode: 400 }));
+    }
+  }
   return new Promise((resolve, reject) => {
     let total = 0;
     const chunks = [];
@@ -129,34 +153,36 @@ function readJsonBody(req) {
 
 function getClientIp(req) {
   const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string' && forwarded.length > 0) {
-    return forwarded.split(',')[0].trim();
+  if (process.env.TRUST_PROXY === '1' && typeof forwarded === 'string' && forwarded.length > 0) {
+    return forwarded.split(',').at(-1).trim();
   }
   return req.socket?.remoteAddress || 'unknown';
 }
 
-function pruneExpiredSessions() {
-  db.prepare("DELETE FROM sessions WHERE datetime(expires_at) <= datetime('now')").run();
+const SUBMISSION_WINDOW_MS = 10 * 60 * 1000;
+
+async function pruneExpiredSessions() {
+  (await db.prepare("DELETE FROM sessions WHERE datetime(expires_at) <= datetime('now')").run());
 }
 
-function getAuthenticatedAdmin(req) {
+async function getAuthenticatedAdmin(req) {
   const token = extractToken(req);
   if (!token) return null;
-  pruneExpiredSessions();
+  (await pruneExpiredSessions());
   const tokenHash = hashToken(token);
-  const row = db
+  const row = (await db
     .prepare(`
       SELECT a.id, a.email, a.name, a.role, a.is_default_password, a.last_login_at, s.expires_at
       FROM sessions s
       JOIN admins a ON a.id = s.admin_id
       WHERE s.token_hash = ? AND datetime(s.expires_at) > datetime('now')
     `)
-    .get(tokenHash);
+    .get(tokenHash));
   return row ? { admin: row, tokenHash } : null;
 }
 
-function requireAdmin(req, res) {
-  const session = getAuthenticatedAdmin(req);
+async function requireAdmin(req, res) {
+  const session = (await getAuthenticatedAdmin(req));
   if (!session) {
     sendJson(res, 401, { error: 'Authentication required. Please sign in.' });
     return null;
@@ -164,33 +190,33 @@ function requireAdmin(req, res) {
   return session;
 }
 
-function logAudit(adminId, action, entityType = '', entityId = '', details = '') {
-  db.prepare(`
+async function logAudit(adminId, action, entityType = '', entityId = '', details = '') {
+  (await db.prepare(`
     INSERT INTO audit_logs (admin_id, action, entity_type, entity_id, details)
     VALUES (?, ?, ?, ?, ?)
-  `).run(adminId || null, action, entityType, String(entityId || ''), details);
+  `).run(adminId || null, action, entityType, String(entityId || ''), details));
 }
 
-function recordEmailAudit(entityType, entityId, code, result) {
+async function recordEmailAudit(entityType, entityId, code, result) {
   try {
     if (result && result.sent) {
-      logAudit(
+      (await logAudit(
         null,
         'email_notification_sent',
         entityType,
         entityId,
         `${code} -> sent via ${result.provider} (id: ${result.id || 'n/a'}, to: ${result.to || 'owner'})`
-      );
+      ));
     } else if (result && result.skipped) {
-      logAudit(null, 'email_notification_skipped', entityType, entityId, `${code} -> ${result.reason}`);
+      (await logAudit(null, 'email_notification_skipped', entityType, entityId, `${code} -> ${result.reason}`));
     } else {
-      logAudit(
+      (await logAudit(
         null,
         'email_notification_failed',
         entityType,
         entityId,
         `${code} -> ${result?.reason || 'Unknown error'}`
-      );
+      ));
     }
   } catch (err) {
     console.error('[FITZONE AUDIT ERROR] Could not record email notification audit log:', err.message);
@@ -221,7 +247,10 @@ function serveStaticFile(req, res, pathname) {
   }
 
   const lowerPath = decodedPath.toLowerCase();
+  const publicFile = ['/index.html', '/admin.html', '/robots.txt', '/sitemap.xml',
+    '/services/enquiry-service.js'].includes(lowerPath) || /^\/(assets|css|js)\//.test(lowerPath);
   if (
+    !publicFile || decodedPath.includes('\\') || decodedPath.includes('\0') ||
     BLOCKED_PREFIXES.some((prefix) => lowerPath === prefix || lowerPath.startsWith(prefix + '/')) ||
     lowerPath.endsWith('.db') ||
     lowerPath.endsWith('.sqlite') ||
@@ -272,12 +301,33 @@ async function handleApiRequest(req, res, urlObj) {
   const method = req.method.toUpperCase();
 
   try {
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+      const origin = req.headers.origin;
+      let sameOrigin = true;
+      if (origin) {
+        try { sameOrigin = new URL(origin).host === req.headers.host; }
+        catch { sameOrigin = false; }
+      }
+      if (!sameOrigin || req.headers['sec-fetch-site'] === 'cross-site') {
+        return sendJson(res, 403, { error: 'Cross-site requests are not allowed.' });
+      }
+    }
     // Health check
+    if (method === 'GET' && pathname === '/api/site-content') {
+      try {
+        const content = await db.getSiteContent();
+        return sendJson(res, 200, content);
+      } catch {
+        return sendJson(res, 503, { error: 'Website content is temporarily unavailable.' });
+      }
+    }
     if (method === 'GET' && pathname === '/api/health') {
+      try { await db.ping(); }
+      catch { return sendJson(res, 503, { status: 'unavailable', storage: 'mongodb' }); }
       return sendJson(res, 200, {
         status: 'ok',
         service: 'fitzone-backend',
-        storage: 'sqlite',
+        storage: 'mongodb',
         timestamp: new Date().toISOString()
       });
     }
@@ -285,7 +335,7 @@ async function handleApiRequest(req, res, urlObj) {
     // ---- AUTH ----
     if (method === 'POST' && pathname === '/api/auth/login') {
       const ip = getClientIp(req);
-      const limit = checkRateLimit(ip);
+      const limit = await db.consumeRateLimit('login', ip, 8, 15 * 60 * 1000);
       if (!limit.allowed) {
         return sendJson(res, 429, {
           error: `Too many login attempts. Please wait ${limit.retryAfterSec} seconds and try again.`
@@ -296,34 +346,33 @@ async function handleApiRequest(req, res, urlObj) {
       const email = cleanString(body?.email, 254).toLowerCase();
       const password = typeof body?.password === 'string' ? body.password : '';
 
-      if (!email || !password) {
+      if (!email || !password || password.length > 1024) {
         return sendJson(res, 400, { error: 'Email and password are required.' });
       }
 
-      const admin = db
+      const admin = (await db
         .prepare('SELECT id, email, name, password_hash, role, is_default_password FROM admins WHERE email = ?')
-        .get(email);
+        .get(email));
 
       if (!admin || !verifyPassword(password, admin.password_hash)) {
-        recordFailedLogin(ip);
         return sendJson(res, 401, { error: 'Invalid email or password.' });
       }
 
-      clearFailedLogin(ip);
-      pruneExpiredSessions();
+      await db.clearRateLimit('login', ip);
+      (await pruneExpiredSessions());
 
       const token = generateSessionToken();
       const tokenHash = hashToken(token);
       const expiresAt = new Date(Date.now() + SESSION_TTL_MS).toISOString().replace('T', ' ').slice(0, 19);
       const userAgent = cleanString(req.headers['user-agent'] || '', 250);
 
-      db.prepare(`
+      (await db.prepare(`
         INSERT INTO sessions (token_hash, admin_id, expires_at, user_agent)
         VALUES (?, ?, ?, ?)
-      `).run(tokenHash, admin.id, expiresAt, userAgent);
+      `).run(tokenHash, admin.id, expiresAt, userAgent));
 
-      db.prepare("UPDATE admins SET last_login_at = datetime('now') WHERE id = ?").run(admin.id);
-      logAudit(admin.id, 'admin_login', 'admin', admin.id, `Signed in from ${ip}`);
+      (await db.prepare("UPDATE admins SET last_login_at = datetime('now') WHERE id = ?").run(admin.id));
+      (await logAudit(admin.id, 'admin_login', 'admin', admin.id, `Signed in from ${ip}`));
 
       return sendJson(
         res,
@@ -344,10 +393,10 @@ async function handleApiRequest(req, res, urlObj) {
     }
 
     if (method === 'POST' && pathname === '/api/auth/logout') {
-      const session = getAuthenticatedAdmin(req);
+      const session = (await getAuthenticatedAdmin(req));
       if (session) {
-        db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(session.tokenHash);
-        logAudit(session.admin.id, 'admin_logout', 'admin', session.admin.id, 'Signed out');
+        (await db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(session.tokenHash));
+        (await logAudit(session.admin.id, 'admin_logout', 'admin', session.admin.id, 'Signed out'));
       }
       return sendJson(
         res,
@@ -358,7 +407,7 @@ async function handleApiRequest(req, res, urlObj) {
     }
 
     if (method === 'GET' && pathname === '/api/auth/me') {
-      const session = requireAdmin(req, res);
+      const session = (await requireAdmin(req, res));
       if (!session) return;
       return sendJson(res, 200, {
         admin: {
@@ -373,7 +422,7 @@ async function handleApiRequest(req, res, urlObj) {
     }
 
     if (method === 'POST' && pathname === '/api/auth/change-password') {
-      const session = requireAdmin(req, res);
+      const session = (await requireAdmin(req, res));
       if (!session) return;
       const body = await readJsonBody(req);
       const currentPassword = typeof body?.currentPassword === 'string' ? body.currentPassword : '';
@@ -385,34 +434,36 @@ async function handleApiRequest(req, res, urlObj) {
         });
       }
 
-      const row = db
+      const row = (await db
         .prepare('SELECT id, password_hash FROM admins WHERE id = ?')
-        .get(session.admin.id);
+        .get(session.admin.id));
 
       if (!row || !verifyPassword(currentPassword, row.password_hash)) {
         return sendJson(res, 401, { error: 'Current password is incorrect.' });
       }
 
-      db.prepare(`
+      (await db.prepare(`
         UPDATE admins
         SET password_hash = ?, is_default_password = 0, updated_at = datetime('now')
         WHERE id = ?
-      `).run(hashPassword(newPassword), session.admin.id);
+      `).run(hashPassword(newPassword), session.admin.id));
 
       // Invalidate other sessions for security
-      db.prepare('DELETE FROM sessions WHERE admin_id = ? AND token_hash != ?').run(
+      (await db.prepare('DELETE FROM sessions WHERE admin_id = ? AND token_hash != ?').run(
         session.admin.id,
         session.tokenHash
-      );
+      ));
 
-      logAudit(session.admin.id, 'password_changed', 'admin', session.admin.id, 'Admin password updated');
+      (await logAudit(session.admin.id, 'password_changed', 'admin', session.admin.id, 'Admin password updated'));
       return sendJson(res, 200, { ok: true, message: 'Password updated successfully.' });
     }
 
     // ---- PUBLIC SUBMISSIONS ----
     if (method === 'POST' && pathname === '/api/enquiries') {
+      if (!(await db.consumeRateLimit('submission', getClientIp(req), 20, SUBMISSION_WINDOW_MS)).allowed) return sendJson(res, 429, { error: 'Too many submissions. Please try again later.' });
       const body = await readJsonBody(req);
-      const result = validateEnquiryPayload(body);
+      const plans = await db.getMembershipPlans();
+      const result = validateEnquiryPayload(body, plans, plans.extraPlan);
       if (result.isBot) {
         return sendJson(res, 400, { error: 'Submission could not be processed.' });
       }
@@ -421,12 +472,12 @@ async function handleApiRequest(req, res, urlObj) {
       }
 
       // Duplicate guard (same email + plan within 60 seconds)
-      const recent = db
+      const recent = (await db
         .prepare(`
           SELECT id FROM enquiries
           WHERE email = ? AND membership_plan = ? AND datetime(created_at) >= datetime('now', '-60 seconds')
         `)
-        .get(result.data.email, result.data.membershipPlan);
+        .get(result.data.email, result.data.membershipPlan));
 
       if (recent) {
         return sendJson(res, 429, {
@@ -435,7 +486,7 @@ async function handleApiRequest(req, res, urlObj) {
       }
 
       const refCode = generateCode('ENQ');
-      const info = db
+      const info = (await db
         .prepare(`
           INSERT INTO enquiries (
             reference_code, full_name, phone, email, membership_plan,
@@ -452,14 +503,14 @@ async function handleApiRequest(req, res, urlObj) {
           result.data.message,
           result.data.sourceContext,
           result.data.consent
-        );
+        ));
 
-      const savedEnquiry = db
+      const savedEnquiry = (await db
         .prepare('SELECT * FROM enquiries WHERE id = ?')
-        .get(Number(info.lastInsertRowid));
+        .get(Number(info.lastInsertRowid)));
 
       const emailResult = await sendEnquiryNotification(savedEnquiry);
-      recordEmailAudit('enquiry', info.lastInsertRowid, refCode, emailResult);
+      (await recordEmailAudit('enquiry', info.lastInsertRowid, refCode, emailResult));
 
       return sendJson(res, 201, {
         ok: true,
@@ -470,8 +521,9 @@ async function handleApiRequest(req, res, urlObj) {
     }
 
     if (method === 'POST' && pathname === '/api/registrations') {
+      if (!(await db.consumeRateLimit('submission', getClientIp(req), 20, SUBMISSION_WINDOW_MS)).allowed) return sendJson(res, 429, { error: 'Too many submissions. Please try again later.' });
       const body = await readJsonBody(req);
-      const result = validateRegistrationPayload(body);
+      const result = validateRegistrationPayload(body, await db.getMembershipPlans());
       if (result.isBot) {
         return sendJson(res, 400, { error: 'Submission could not be processed.' });
       }
@@ -480,12 +532,12 @@ async function handleApiRequest(req, res, urlObj) {
       }
 
       // Duplicate guard (same email + plan within 2 minutes)
-      const recent = db
+      const recent = (await db
         .prepare(`
           SELECT id, registration_code FROM registrations
           WHERE email = ? AND membership_plan = ? AND datetime(created_at) >= datetime('now', '-120 seconds')
         `)
-        .get(result.data.email, result.data.membershipPlan);
+        .get(result.data.email, result.data.membershipPlan));
 
       if (recent) {
         return sendJson(res, 429, {
@@ -494,7 +546,7 @@ async function handleApiRequest(req, res, urlObj) {
       }
 
       const regCode = generateCode('MEM');
-      const info = db
+      const info = (await db
         .prepare(`
           INSERT INTO registrations (
             registration_code, full_name, phone, email, membership_plan,
@@ -514,14 +566,14 @@ async function handleApiRequest(req, res, urlObj) {
           result.data.emergencyContact,
           result.data.medicalNote,
           result.data.consent
-        );
+        ));
 
-      const savedRegistration = db
+      const savedRegistration = (await db
         .prepare('SELECT * FROM registrations WHERE id = ?')
-        .get(Number(info.lastInsertRowid));
+        .get(Number(info.lastInsertRowid)));
 
       const emailResult = await sendRegistrationNotification(savedRegistration);
-      recordEmailAudit('registration', info.lastInsertRowid, regCode, emailResult);
+      (await recordEmailAudit('registration', info.lastInsertRowid, regCode, emailResult));
 
       return sendJson(res, 201, {
         ok: true,
@@ -534,24 +586,24 @@ async function handleApiRequest(req, res, urlObj) {
 
     // ---- ADMIN SUMMARY STATS ----
     if (method === 'GET' && pathname === '/api/admin/stats') {
-      const session = requireAdmin(req, res);
+      const session = (await requireAdmin(req, res));
       if (!session) return;
 
-      const totalEnquiries = db.prepare('SELECT COUNT(*) AS c FROM enquiries').get().c;
-      const newEnquiries = db.prepare("SELECT COUNT(*) AS c FROM enquiries WHERE status = 'new'").get().c;
-      const convertedEnquiries = db.prepare("SELECT COUNT(*) AS c FROM enquiries WHERE status = 'converted'").get().c;
+      const totalEnquiries = (await db.prepare('SELECT COUNT(*) AS c FROM enquiries').get()).c;
+      const newEnquiries = (await db.prepare("SELECT COUNT(*) AS c FROM enquiries WHERE status = 'new'").get()).c;
+      const convertedEnquiries = (await db.prepare("SELECT COUNT(*) AS c FROM enquiries WHERE status = 'converted'").get()).c;
 
-      const totalRegistrations = db.prepare('SELECT COUNT(*) AS c FROM registrations').get().c;
-      const pendingRegistrations = db.prepare("SELECT COUNT(*) AS c FROM registrations WHERE status = 'pending'").get().c;
-      const activeMembers = db.prepare("SELECT COUNT(*) AS c FROM registrations WHERE status = 'active'").get().c;
+      const totalRegistrations = (await db.prepare('SELECT COUNT(*) AS c FROM registrations').get()).c;
+      const pendingRegistrations = (await db.prepare("SELECT COUNT(*) AS c FROM registrations WHERE status = 'pending'").get()).c;
+      const activeMembers = (await db.prepare("SELECT COUNT(*) AS c FROM registrations WHERE status = 'active'").get()).c;
 
-      const planBreakdown = db
+      const planBreakdown = (await db
         .prepare('SELECT membership_plan AS plan, COUNT(*) AS count FROM registrations GROUP BY membership_plan ORDER BY count DESC')
-        .all();
+        .all());
 
-      const recentActivity = db
+      const recentActivity = (await db
         .prepare('SELECT id, action, entity_type, entity_id, details, created_at FROM audit_logs ORDER BY id DESC LIMIT 12')
-        .all();
+        .all());
 
       return sendJson(res, 200, {
         enquiries: {
@@ -571,12 +623,12 @@ async function handleApiRequest(req, res, urlObj) {
 
     // ---- ADMIN ENQUIRIES ----
     if (method === 'GET' && pathname === '/api/enquiries/export') {
-      const session = requireAdmin(req, res);
+      const session = (await requireAdmin(req, res));
       if (!session) return;
 
-      const rows = db
+      const rows = (await db
         .prepare('SELECT * FROM enquiries ORDER BY id DESC')
-        .all();
+        .all());
 
       const csv = toCsv(
         ['ID', 'Reference', 'Full Name', 'Phone', 'Email', 'Plan', 'Goal', 'Status', 'Source', 'Message', 'Admin Notes', 'Created At'],
@@ -596,7 +648,7 @@ async function handleApiRequest(req, res, urlObj) {
         ])
       );
 
-      logAudit(session.admin.id, 'export_enquiries_csv', 'enquiry', '', `Exported ${rows.length} rows`);
+      (await logAudit(session.admin.id, 'export_enquiries_csv', 'enquiry', '', `Exported ${rows.length} rows`));
       res.writeHead(200, {
         'Content-Type': 'text/csv; charset=utf-8',
         'Content-Disposition': 'attachment; filename="fitzone-enquiries.csv"'
@@ -606,7 +658,7 @@ async function handleApiRequest(req, res, urlObj) {
     }
 
     if (method === 'GET' && pathname === '/api/enquiries') {
-      const session = requireAdmin(req, res);
+      const session = (await requireAdmin(req, res));
       if (!session) return;
 
       const status = cleanString(searchParams.get('status') || '', 30);
@@ -625,21 +677,21 @@ async function handleApiRequest(req, res, urlObj) {
       }
 
       const clause = where.length ? `WHERE ${where.join(' AND ')}` : '';
-      const items = db
+      const items = (await db
         .prepare(`SELECT * FROM enquiries ${clause} ORDER BY id DESC LIMIT 500`)
-        .all(...params);
+        .all(...params));
 
       return sendJson(res, 200, { items });
     }
 
     const enquiryMatch = pathname.match(/^\/api\/enquiries\/(\d+)$/);
     if (enquiryMatch) {
-      const session = requireAdmin(req, res);
+      const session = (await requireAdmin(req, res));
       if (!session) return;
       const id = Number(enquiryMatch[1]);
 
       if (method === 'PATCH') {
-        const existing = db.prepare('SELECT id, status, admin_notes FROM enquiries WHERE id = ?').get(id);
+        const existing = (await db.prepare('SELECT id, status, admin_notes FROM enquiries WHERE id = ?').get(id));
         if (!existing) return sendJson(res, 404, { error: 'Enquiry not found.' });
 
         const body = await readJsonBody(req);
@@ -650,34 +702,34 @@ async function handleApiRequest(req, res, urlObj) {
           return sendJson(res, 400, { error: 'Invalid enquiry status.' });
         }
 
-        db.prepare(`
+        (await db.prepare(`
           UPDATE enquiries
           SET status = ?, admin_notes = ?, updated_at = datetime('now')
           WHERE id = ?
-        `).run(nextStatus, nextNotes, id);
+        `).run(nextStatus, nextNotes, id));
 
-        const updated = db.prepare('SELECT * FROM enquiries WHERE id = ?').get(id);
-        logAudit(session.admin.id, 'update_enquiry', 'enquiry', id, `Status -> ${nextStatus}`);
+        const updated = (await db.prepare('SELECT * FROM enquiries WHERE id = ?').get(id));
+        (await logAudit(session.admin.id, 'update_enquiry', 'enquiry', id, `Status -> ${nextStatus}`));
         return sendJson(res, 200, { item: updated });
       }
 
       if (method === 'DELETE') {
-        const existing = db.prepare('SELECT id, reference_code FROM enquiries WHERE id = ?').get(id);
+        const existing = (await db.prepare('SELECT id, reference_code FROM enquiries WHERE id = ?').get(id));
         if (!existing) return sendJson(res, 404, { error: 'Enquiry not found.' });
-        db.prepare('DELETE FROM enquiries WHERE id = ?').run(id);
-        logAudit(session.admin.id, 'delete_enquiry', 'enquiry', id, `Deleted ${existing.reference_code}`);
+        (await db.prepare('DELETE FROM enquiries WHERE id = ?').run(id));
+        (await logAudit(session.admin.id, 'delete_enquiry', 'enquiry', id, `Deleted ${existing.reference_code}`));
         return sendJson(res, 200, { ok: true });
       }
     }
 
     // ---- ADMIN REGISTRATIONS ----
     if (method === 'GET' && pathname === '/api/registrations/export') {
-      const session = requireAdmin(req, res);
+      const session = (await requireAdmin(req, res));
       if (!session) return;
 
-      const rows = db
+      const rows = (await db
         .prepare('SELECT * FROM registrations ORDER BY id DESC')
-        .all();
+        .all());
 
       const csv = toCsv(
         ['ID', 'Reg Code', 'Full Name', 'Phone', 'Email', 'Plan', 'Months', 'Goal', 'Start Date', 'Emergency Contact', 'Status', 'Payment', 'Medical Note', 'Admin Notes', 'Created At'],
@@ -700,7 +752,7 @@ async function handleApiRequest(req, res, urlObj) {
         ])
       );
 
-      logAudit(session.admin.id, 'export_registrations_csv', 'registration', '', `Exported ${rows.length} rows`);
+      (await logAudit(session.admin.id, 'export_registrations_csv', 'registration', '', `Exported ${rows.length} rows`));
       res.writeHead(200, {
         'Content-Type': 'text/csv; charset=utf-8',
         'Content-Disposition': 'attachment; filename="fitzone-registrations.csv"'
@@ -710,7 +762,7 @@ async function handleApiRequest(req, res, urlObj) {
     }
 
     if (method === 'GET' && pathname === '/api/registrations') {
-      const session = requireAdmin(req, res);
+      const session = (await requireAdmin(req, res));
       if (!session) return;
 
       const status = cleanString(searchParams.get('status') || '', 30);
@@ -734,23 +786,23 @@ async function handleApiRequest(req, res, urlObj) {
       }
 
       const clause = where.length ? `WHERE ${where.join(' AND ')}` : '';
-      const items = db
+      const items = (await db
         .prepare(`SELECT * FROM registrations ${clause} ORDER BY id DESC LIMIT 500`)
-        .all(...params);
+        .all(...params));
 
       return sendJson(res, 200, { items });
     }
 
     const regMatch = pathname.match(/^\/api\/registrations\/(\d+)$/);
     if (regMatch) {
-      const session = requireAdmin(req, res);
+      const session = (await requireAdmin(req, res));
       if (!session) return;
       const id = Number(regMatch[1]);
 
       if (method === 'PATCH') {
-        const existing = db
+        const existing = (await db
           .prepare('SELECT id, status, payment_status, admin_notes FROM registrations WHERE id = ?')
-          .get(id);
+          .get(id));
         if (!existing) return sendJson(res, 404, { error: 'Registration not found.' });
 
         const body = await readJsonBody(req);
@@ -766,28 +818,28 @@ async function handleApiRequest(req, res, urlObj) {
           return sendJson(res, 400, { error: 'Invalid payment status.' });
         }
 
-        db.prepare(`
+        (await db.prepare(`
           UPDATE registrations
           SET status = ?, payment_status = ?, admin_notes = ?, updated_at = datetime('now')
           WHERE id = ?
-        `).run(nextStatus, nextPayment, nextNotes, id);
+        `).run(nextStatus, nextPayment, nextNotes, id));
 
-        const updated = db.prepare('SELECT * FROM registrations WHERE id = ?').get(id);
-        logAudit(
+        const updated = (await db.prepare('SELECT * FROM registrations WHERE id = ?').get(id));
+        (await logAudit(
           session.admin.id,
           'update_registration',
           'registration',
           id,
           `Status -> ${nextStatus}, Payment -> ${nextPayment}`
-        );
+        ));
         return sendJson(res, 200, { item: updated });
       }
 
       if (method === 'DELETE') {
-        const existing = db.prepare('SELECT id, registration_code FROM registrations WHERE id = ?').get(id);
+        const existing = (await db.prepare('SELECT id, registration_code FROM registrations WHERE id = ?').get(id));
         if (!existing) return sendJson(res, 404, { error: 'Registration not found.' });
-        db.prepare('DELETE FROM registrations WHERE id = ?').run(id);
-        logAudit(session.admin.id, 'delete_registration', 'registration', id, `Deleted ${existing.registration_code}`);
+        (await db.prepare('DELETE FROM registrations WHERE id = ?').run(id));
+        (await logAudit(session.admin.id, 'delete_registration', 'registration', id, `Deleted ${existing.registration_code}`));
         return sendJson(res, 200, { ok: true });
       }
     }
@@ -804,14 +856,15 @@ async function handleApiRequest(req, res, urlObj) {
   }
 }
 
-const server = http.createServer((req, res) => {
-  const urlObj = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+function handleRequest(req, res) {
+  let urlObj;
+  try { urlObj = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`); }
+  catch { sendJson(res, 400, { error: 'Invalid request URL.' }); return; }
   const isApi = urlObj.pathname.startsWith('/api/');
   setSecurityHeaders(res, isApi);
 
   if (isApi) {
-    handleApiRequest(req, res, urlObj);
-    return;
+    return handleApiRequest(req, res, urlObj);
   }
 
   if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -821,13 +874,17 @@ const server = http.createServer((req, res) => {
   }
 
   serveStaticFile(req, res, urlObj.pathname);
-});
+}
 
-server.listen(PORT, HOST, () => {
+const server = http.createServer(handleRequest);
+
+async function startServer() {
+  await ensureDatabase();
+  server.listen(PORT, HOST, () => {
   const emailStatus = getEmailConfigStatus();
   console.log(`\nFITZONE server running at http://${HOST}:${PORT}`);
   console.log(`Admin portal: http://${HOST}:${PORT}/admin`);
-  console.log(`SQLite database: ${dbPath}`);
+  console.log(`Database: ${dbPath}`);
   if (emailStatus.configured) {
     console.log(`Owner email notifications: ENABLED (provider: ${emailStatus.provider})`);
   } else {
@@ -836,18 +893,16 @@ server.listen(PORT, HOST, () => {
   if (bootstrapInfo) {
     console.log('\n--- Initial Admin Account Created ---');
     console.log(`Email:    ${bootstrapInfo.email}`);
-    console.log(`Password: ${bootstrapInfo.password}`);
-    if (bootstrapInfo.isDefault) {
-      console.log('NOTE: Using local dev default password. Change it inside the Admin Portal or set FITZONE_ADMIN_PASSWORD.');
-    }
     console.log('-------------------------------------\n');
   }
 });
 
+}
+
 function shutdown() {
-  server.close(() => {
+  server.close(async () => {
     try {
-      db.close();
+      await db?.close();
     } catch {
       // ignore close errors
     }
@@ -855,5 +910,13 @@ function shutdown() {
   });
 }
 
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);
+if (require.main === module) {
+  startServer().catch((err) => {
+    console.error('[FITZONE STARTUP] Database initialization failed:', err.message);
+    process.exitCode = 1;
+  });
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+}
+
+module.exports = { handleRequest, ensureDatabase };

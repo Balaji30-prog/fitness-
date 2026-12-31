@@ -11,8 +11,10 @@ services:
         value: 22
       - key: HOST
         value: 0.0.0.0
-      - key: FITZONE_DB_PATH
-        value: /var/lib/fitzone/fitzone.db
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB
+        value: fitzone
       - key: FITZONE_ADMIN_EMAIL
         sync: false
       - key: FITZONE_ADMIN_PASSWORD
@@ -25,7 +27,3 @@ services:
         value: "FITZONE <onboarding@resend.dev>"
       - key: EMAIL_TIMEZONE
         value: "Asia/Kolkata"
-    disks:
-      - name: fitzone-data
-        mountPath: /var/lib/fitzone
-        sizeGB: 1

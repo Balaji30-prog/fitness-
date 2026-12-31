@@ -1,8 +1,7 @@
 /* ==========================================================================
-   FITZONE — Enquiry & Online Registration Service Layer
-   Works seamlessly with the built-in Node.js + SQLite backend (`/api/*`),
-   honestly falls back to demo mode on static-only hosts (GitHub Pages/Netlify),
-   and is cleanly structured for future Supabase integration.
+   LEE Gym — Enquiry & Online Registration Service Layer
+   Uses the Node.js backend connected to Supabase PostgreSQL (`/api/*`).
+   Reports when the backend is unavailable.
    ========================================================================== */
 
 (function () {
@@ -15,7 +14,7 @@
   let checkedOnce = false;
 
   async function checkBackendHealth(force = false) {
-    if (checkedOnce && !force) return backendOnline;
+    if (checkedOnce && backendOnline && !force) return true;
     checkedOnce = true;
 
     try {
@@ -41,7 +40,7 @@
         delivered: false,
         mode: 'demo',
         message:
-          'Demo preview only: Your form passed client-side validation, but the enquiry was NOT delivered because the backend server is not currently connected. Start `node server/server.js` (or connect Supabase) to store enquiries.'
+          'Your enquiry was not saved because the cloud backend is unavailable. Please try again later.'
       };
     }
 
@@ -73,7 +72,7 @@
         delivered: false,
         mode: 'demo',
         message:
-          'Demo preview only: Your registration details passed validation, but were NOT stored because no backend server is reachable. Start `node server/server.js` to enable live SQLite registration storage.'
+          'Your registration was not saved because the cloud backend is unavailable. Please try again later.'
       };
     }
 

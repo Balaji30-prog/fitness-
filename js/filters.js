@@ -1,14 +1,16 @@
 /* ==========================================================================
-   FITZONE — Workout Filters, Nutrition Filters, Modals, Carousel & FAQ
+   LEE Gym — Workout Filters, Nutrition Filters, Modals, Carousel & FAQ
    ========================================================================== */
 
 (function () {
   'use strict';
 
   const icon = window.FITZONE_ICON;
+  const modalFocus = new WeakMap();
 
   function openModal(modalEl) {
     if (!modalEl) return;
+    if (!modalEl.classList.contains('is-open')) modalFocus.set(modalEl, document.activeElement);
     modalEl.classList.add('is-open');
     modalEl.setAttribute('aria-hidden', 'false');
     document.body.classList.add('no-scroll');
@@ -28,6 +30,9 @@
       video.pause();
       video.currentTime = 0;
     }
+    const previous = modalFocus.get(modalEl);
+    if (previous?.isConnected) previous.focus({ preventScroll: true });
+    modalFocus.delete(modalEl);
   }
 
   function bindGlobalModals() {
@@ -41,6 +46,16 @@
     });
 
     document.addEventListener('keydown', (e) => {
+      const modal = document.querySelector('.modal.is-open');
+      if (e.key === 'Tab' && modal) {
+        const focusable = [...modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), video[controls]')]
+          .filter(el => el.getClientRects().length);
+        if (focusable.length) {
+          const first = focusable[0], last = focusable[focusable.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      }
       if (e.key === 'Escape') {
         const openModals = document.querySelectorAll('.modal.is-open');
         openModals.forEach((m) => closeModal(m));
@@ -159,12 +174,6 @@
             <div class="nutrition-card__body">
               <h3 class="nutrition-card__title">${item.name}</h3>
               <p class="nutrition-card__desc">${item.description}</p>
-              <div class="macro-grid" aria-label="Placeholder nutritional values">
-                <div class="macro-cell"><span class="macro-cell__val">${item.calories}</span><span class="macro-cell__lbl">Calories</span></div>
-                <div class="macro-cell"><span class="macro-cell__val">${item.protein}</span><span class="macro-cell__lbl">Protein</span></div>
-                <div class="macro-cell"><span class="macro-cell__val">${item.carbs}</span><span class="macro-cell__lbl">Carbs</span></div>
-                <div class="macro-cell"><span class="macro-cell__val">${item.fat}</span><span class="macro-cell__lbl">Fat</span></div>
-              </div>
               <button type="button" class="btn btn--ghost btn--sm btn--full" data-food-id="${item.id}">
                 View Meal Details
               </button>
@@ -183,17 +192,11 @@
             <img class="modal__hero-img" src="${item.image}" alt="${item.alt}" data-fallback-kind="nutrition" data-fallback-label="${item.category}">
             <span class="badge badge--accent" style="margin-bottom:0.85rem;">${item.category}</span>
             <p style="color:#D2D8D2;margin-bottom:1rem;">${item.description}</p>
-            <div class="macro-grid" style="margin-bottom:1.25rem;">
-              <div class="macro-cell"><span class="macro-cell__val">${item.calories}</span><span class="macro-cell__lbl">Calories</span></div>
-              <div class="macro-cell"><span class="macro-cell__val">${item.protein}</span><span class="macro-cell__lbl">Protein</span></div>
-              <div class="macro-cell"><span class="macro-cell__val">${item.carbs}</span><span class="macro-cell__lbl">Carbs</span></div>
-              <div class="macro-cell"><span class="macro-cell__val">${item.fat}</span><span class="macro-cell__lbl">Fat</span></div>
-            </div>
             <h4 style="font-family:var(--font-ui);font-size:0.78rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--color-accent);">Typical Ingredients</h4>
             <ul class="modal-list">
               ${item.ingredients.map((ing) => `<li>${icon('check')}<span>${ing}</span></li>`).join('')}
             </ul>
-            <p class="demo-banner" style="margin-top:1.25rem;">Nutritional values are placeholders until verified. Actual needs vary by individual goals and portion size.</p>
+            <p class="demo-banner" style="margin-top:1.25rem;">Ingredients and portions can be adjusted to your dietary needs. Seek advice from a qualified professional for personalized nutrition guidance.</p>
           `;
           if (window.FITZONE_BIND_IMAGE_FALLBACKS) window.FITZONE_BIND_IMAGE_FALLBACKS(modalBody);
           openModal(modal);
@@ -212,10 +215,10 @@
       });
       btn.classList.add('is-active');
       btn.setAttribute('aria-pressed', 'true');
-      renderCards(btn.dataset.filter || 'Breakfast');
+      renderCards(btn.dataset.filter || config.nutrition[0]?.category);
     });
 
-    renderCards('Breakfast');
+    renderCards(config.nutrition[0]?.category);
   }
 
   function initTestimonialsCarousel() {

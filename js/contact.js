@@ -1,5 +1,5 @@
 /* ==========================================================================
-   FITZONE — Contact Enquiry Form, Online Registration Modal & Plan Selection
+   LEE Gym — Contact Enquiry Form, Online Registration Modal & Plan Selection
    ========================================================================== */
 
 (function () {
@@ -51,7 +51,7 @@
     setTimeout(() => document.getElementById('contact-name')?.focus({ preventScroll: true }), 450);
   }
 
-  function openRegistrationModal(planName = 'Quarterly Membership') {
+  function openRegistrationModal(planName) {
     const modal = document.getElementById('registration-modal');
     const planSelect = document.getElementById('reg-plan');
     const feedback = document.getElementById('reg-feedback');
@@ -72,11 +72,12 @@
 
     // Probe backend status once so users honestly see Live Storage vs Demo Preview
     if (service) {
-      const online = await service.checkBackendHealth(true);
-      [statusPill, regStatusPill].forEach((pill) => {
-        if (!pill) return;
-        pill.classList.toggle('is-online', online);
-        pill.textContent = online ? 'Live Storage Connected' : 'Demo Preview Mode';
+      service.checkBackendHealth(true).then((online) => {
+        [statusPill, regStatusPill].forEach((pill) => {
+          if (!pill) return;
+          pill.classList.toggle('is-online', online);
+          pill.textContent = online ? 'Online submissions available' : 'Online submissions unavailable';
+        });
       });
     }
 
@@ -91,7 +92,7 @@
     // Global triggers to open online registration modal
     document.querySelectorAll('[data-open-registration]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        openRegistrationModal(btn.dataset.plan || 'Quarterly Membership');
+        openRegistrationModal(btn.dataset.plan || window.FITZONE_CONFIG.memberships.find(p => p.featured)?.name);
       });
     });
 
@@ -264,7 +265,7 @@
             showFeedback(
               regFeedback,
               'success',
-              `<strong>Registration Saved • ID: ${result.registrationCode}</strong><br>${result.message} An administrator can view and activate this record in the <a href="/admin" style="color:var(--color-accent);text-decoration:underline;">Admin Portal</a>.`
+              `<strong>Registration saved · ID: ${result.registrationCode}</strong><br>${result.message}`
             );
             regForm.reset();
           } else {

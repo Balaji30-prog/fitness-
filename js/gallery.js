@@ -1,5 +1,5 @@
 /* ==========================================================================
-   FITZONE — Gallery Filter, Full-Screen Lightbox & Video Modal
+   LEE Gym — Gallery Filter, Full-Screen Lightbox & Video Modal
    ========================================================================== */
 
 (function () {

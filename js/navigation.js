@@ -11,7 +11,7 @@
     const drawer = document.getElementById('mobile-drawer');
     const backdrop = document.getElementById('mobile-nav-backdrop');
     const closeBtn = document.getElementById('drawer-close');
-    const drawerLinks = drawer ? drawer.querySelectorAll('a') : [];
+    const drawerLinks = drawer ? drawer.querySelectorAll('a, [data-open-registration]') : [];
     const navLinks = document.querySelectorAll('.nav-link, .mobile-nav-link');
     const sections = document.querySelectorAll('main section[id]');
 
@@ -31,6 +31,7 @@
       drawer.classList.toggle('is-open', open);
       backdrop.classList.toggle('is-open', open);
       drawer.setAttribute('aria-hidden', String(!open));
+      drawer.inert = !open;
       document.body.classList.toggle('no-scroll', open);
 
       if (open) {
@@ -59,6 +60,9 @@
       if (e.key === 'Escape' && drawer && drawer.classList.contains('is-open')) {
         setDrawerOpen(false);
       }
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 1024 && drawer?.classList.contains('is-open')) setDrawerOpen(false);
     });
 
     // Active section highlight using Intersection Observer

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   FITZONE — Main Application Bootstrapper
+   LEE Gym — Main Application Bootstrapper
    Renders config-driven sections, scroll reveals, WhatsApp logic, fallbacks
    ========================================================================== */
 
@@ -9,7 +9,7 @@
   const config = window.FITZONE_CONFIG;
   const icon = window.FITZONE_ICON;
 
-  function buildFallbackSvgDataUri(label = 'FITZONE') {
+  function buildFallbackSvgDataUri(label = 'LEE Gym') {
     const safeLabel = String(label).replace(/[<>&"']/g, '').toUpperCase().slice(0, 26);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
       <rect width="800" height="600" fill="#111511"/>
@@ -28,7 +28,7 @@
       img.addEventListener('error', () => {
         if (img.dataset.fallbackApplied === '1') return;
         img.dataset.fallbackApplied = '1';
-        const label = img.dataset.fallbackLabel || 'FITZONE';
+        const label = img.dataset.fallbackLabel || 'LEE Gym';
         img.src = buildFallbackSvgDataUri(label);
       });
     });
@@ -209,7 +209,7 @@
         const name = btn.dataset.enquireTrainer;
         const msgField = document.getElementById('contact-message');
         if (msgField) {
-          msgField.value = `Hello FITZONE, I would like to enquire about personal training sessions with ${name}.`;
+          msgField.value = `Hello LEE Gym, I would like to enquire about personal training sessions with ${name}.`;
         }
         document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         setTimeout(() => document.getElementById('contact-name')?.focus({ preventScroll: true }), 450);
@@ -238,16 +238,27 @@
     setEl('footer-email', c.email);
     setEl('footer-hours', c.hours);
     setEl('current-year', String(new Date().getFullYear()));
+    for (const [id, scheme, value] of [
+      ['info-phone', 'tel:', c.phone], ['footer-phone', 'tel:', c.phone],
+      ['info-email', 'mailto:', c.email], ['footer-email', 'mailto:', c.email]
+    ]) {
+      const element = document.getElementById(id);
+      if (!element || !value) continue;
+      const link = document.createElement('a');
+      link.href = scheme + (scheme === 'tel:' ? value.replace(/[^+\d]/g, '') : value);
+      link.textContent = value;
+      element.replaceChildren(link);
+    }
 
     // Map placeholder or configured embed
     const mapBox = document.getElementById('map-container');
     if (mapBox) {
       if (c.googleMapsEmbedUrl && c.googleMapsEmbedUrl.startsWith('https://')) {
-        mapBox.innerHTML = `<iframe src="${c.googleMapsEmbedUrl}" title="FITZONE location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+        mapBox.innerHTML = `<iframe src="${c.googleMapsEmbedUrl}" title="LEE Gym location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
       } else {
         mapBox.innerHTML = `
           <span style="color:var(--color-accent);">${icon('mapPin')}</span>
-          <strong style="font-family:var(--font-ui);font-size:0.86rem;letter-spacing:0.1em;text-transform:uppercase;">Find FITZONE</strong>
+          <strong style="font-family:var(--font-ui);font-size:0.86rem;letter-spacing:0.1em;text-transform:uppercase;">Find LEE Gym</strong>
           ${c.googleMapsUrl && c.googleMapsUrl.startsWith('https://') ? `<a class="btn btn--secondary btn--sm" href="${c.googleMapsUrl}" target="_blank" rel="noopener noreferrer">Open location in Google Maps</a>` : '<span style="font-size:0.82rem;max-width:34ch;">Visit us at the address above.</span>'}
         `;
       }
@@ -278,21 +289,23 @@
     document.querySelectorAll('[data-legal]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const type = btn.dataset.legal;
-        title.textContent = type === 'privacy' ? 'Privacy Policy' : 'Terms & Conditions';
-        body.innerHTML =
-          type === 'privacy'
-            ? `<p style="color:#D2D8D2;margin-bottom:0.9rem;">This privacy notice is an editable placeholder. Update it with your business legal policy before accepting public customer data in production.</p>
-               <ul class="modal-list">
-                 <li>${icon('check')}<span>Contact enquiries and online registrations submitted while the backend is running are stored locally in SQLite.</span></li>
-                 <li>${icon('check')}<span>Only authenticated administrators can access, update, or export stored records.</span></li>
-                 <li>${icon('check')}<span>No secret API keys or database credentials are exposed in frontend JavaScript.</span></li>
-               </ul>`
-            : `<p style="color:#D2D8D2;margin-bottom:0.9rem;">These terms are an editable placeholder. Confirm membership fees, cancellation rules, safety policies, and liability waivers with your legal advisor before launch.</p>
-               <ul class="modal-list">
-                 <li>${icon('check')}<span>Online registration submits a membership request; activation is confirmed by club staff.</span></li>
-                 <li>${icon('check')}<span>Nutritional figures shown on this site are placeholders and not medical advice.</span></li>
-                 <li>${icon('check')}<span>Train responsibly and seek professional guidance when starting new exercises.</span></li>
-               </ul>`;
+        const legal = config.pageSettings.legal[type];
+        if (!legal) return;
+        title.textContent = legal.title;
+        const intro = document.createElement('p');
+        intro.style.cssText = 'color:#D2D8D2;margin-bottom:0.9rem;';
+        intro.textContent = legal.intro;
+        const list = document.createElement('ul');
+        list.className = 'modal-list';
+        for (const point of legal.points) {
+          const item = document.createElement('li');
+          item.innerHTML = icon('check');
+          const text = document.createElement('span');
+          text.textContent = point;
+          item.appendChild(text);
+          list.appendChild(item);
+        }
+        body.replaceChildren(intro, list);
         window.FITZONE_MODALS.openModal(modal);
       });
     });
@@ -310,16 +323,9 @@
         waBtn.href = `https://wa.me/${rawNum}?text=${text}`;
         waBtn.target = '_blank';
         waBtn.rel = 'noopener noreferrer';
-        if (waTooltip) waTooltip.textContent = 'Chat with FITZONE on WhatsApp';
+        if (waTooltip) waTooltip.textContent = 'Chat with LEE Gym on WhatsApp';
       } else {
-        waBtn.href = '#';
-        waBtn.classList.add('is-disabled');
-        waBtn.setAttribute('aria-disabled', 'true');
-        if (waTooltip) waTooltip.textContent = 'WhatsApp number not configured in js/config.js';
-        waBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          showToast('Set contact.whatsappNumber in js/config.js to enable WhatsApp enquiries.');
-        });
+        waBtn.closest('.whatsapp-wrap').style.display = 'none';
       }
     }
 
@@ -361,7 +367,7 @@
   window.FITZONE_BIND_IMAGE_FALLBACKS = bindImageFallbacks;
   window.FITZONE_SHOW_TOAST = showToast;
 
-  document.addEventListener('DOMContentLoaded', () => {
+  function initializeSite() {
     renderStats();
     renderAboutBenefits();
     renderFacilities();
@@ -378,5 +384,7 @@
     bindImageFallbacks(document);
     initScrollReveals();
     animateCounters();
-  });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initializeSite, { once: true });
+  else initializeSite();
 })();

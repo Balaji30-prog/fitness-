@@ -3,12 +3,6 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_REGEX = /^[+]?[\d\s().-]{7,20}$/;
 
-const VALID_PLANS = new Map([
-  ['Monthly Membership', 1],
-  ['Quarterly Membership', 3],
-  ['Yearly Membership', 12]
-]);
-
 const ENQUIRY_STATUSES = new Set(['new', 'contacted', 'converted', 'closed']);
 const REGISTRATION_STATUSES = new Set(['pending', 'contacted', 'active', 'cancelled']);
 const PAYMENT_STATUSES = new Set(['unpaid', 'verified', 'waived']);
@@ -31,7 +25,7 @@ function isValidPhone(phone) {
   return PHONE_REGEX.test(phone) && digitsOnly.length >= 7 && digitsOnly.length <= 15;
 }
 
-function validateEnquiryPayload(body) {
+function validateEnquiryPayload(body, plans, extraPlan) {
   const errors = {};
   if (body && cleanString(body.website, 100)) {
     // Honeypot filled -> bot submission
@@ -50,7 +44,7 @@ function validateEnquiryPayload(body) {
   if (fullName.length < 2) errors.fullName = 'Please enter your full name (at least 2 characters).';
   if (!isValidPhone(phone)) errors.phone = 'Please enter a valid phone number.';
   if (!isValidEmail(email)) errors.email = 'Please enter a valid email address.';
-  if (!membershipPlan) errors.membershipPlan = 'Please select a membership plan.';
+  if (!plans.has(membershipPlan) && membershipPlan !== extraPlan) errors.membershipPlan = 'Please select an available membership plan.';
   if (!consent) errors.consent = 'Please confirm consent to be contacted regarding your enquiry.';
 
   return {
@@ -70,7 +64,7 @@ function validateEnquiryPayload(body) {
   };
 }
 
-function validateRegistrationPayload(body) {
+function validateRegistrationPayload(body, plans) {
   const errors = {};
   if (body && cleanString(body.website, 100)) {
     return { valid: false, isBot: true, errors: { form: 'Submission rejected.' } };
@@ -89,8 +83,8 @@ function validateRegistrationPayload(body) {
   if (fullName.length < 2) errors.fullName = 'Please enter your full name (at least 2 characters).';
   if (!isValidPhone(phone)) errors.phone = 'Please enter a valid phone number.';
   if (!isValidEmail(email)) errors.email = 'Please enter a valid email address.';
-  if (!VALID_PLANS.has(membershipPlan)) {
-    errors.membershipPlan = 'Please select Monthly, Quarterly, or Yearly Membership.';
+  if (!plans.has(membershipPlan)) {
+    errors.membershipPlan = 'Please select an available membership plan.';
   }
   if (preferredStartDate && !/^\d{4}-\d{2}-\d{2}$/.test(preferredStartDate)) {
     errors.preferredStartDate = 'Please provide a valid preferred start date.';
@@ -111,7 +105,7 @@ function validateRegistrationPayload(body) {
       phone,
       email,
       membershipPlan,
-      durationMonths: VALID_PLANS.get(membershipPlan) || 3,
+      durationMonths: plans.get(membershipPlan) || 0,
       fitnessGoal,
       preferredStartDate,
       emergencyContact,
@@ -142,7 +136,6 @@ function toCsv(headers, rows) {
 }
 
 module.exports = {
-  VALID_PLANS,
   ENQUIRY_STATUSES,
   REGISTRATION_STATUSES,
   PAYMENT_STATUSES,

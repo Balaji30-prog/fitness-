@@ -53,7 +53,7 @@ function formatRegistrationDate(dateStr, timeZone = process.env.EMAIL_TIMEZONE |
 function getEmailConfig() {
   const apiKey = (process.env.RESEND_API_KEY || '').trim();
   const ownerEmail = (process.env.OWNER_NOTIFICATION_EMAIL || '').trim();
-  const fromEmail = (process.env.EMAIL_FROM || 'FITZONE <onboarding@resend.dev>').trim();
+  const fromEmail = (process.env.EMAIL_FROM || 'LEE Gym <onboarding@resend.dev>').trim();
   const apiUrl = (process.env.RESEND_API_URL || DEFAULT_RESEND_API_URL).trim();
   const parsedTimeout = Number(process.env.EMAIL_TIMEOUT_MS || DEFAULT_TIMEOUT_MS);
   const timeoutMs = Number.isFinite(parsedTimeout) && parsedTimeout > 0 ? parsedTimeout : DEFAULT_TIMEOUT_MS;
@@ -99,7 +99,7 @@ async function sendEmail({ to, subject, html, text, replyTo }) {
   const cfg = getEmailConfig();
   if (!cfg.configured) {
     const reason = `Email notifications not configured (missing: ${cfg.missing.join(', ')})`;
-    console.warn(`[FITZONE EMAIL] SKIPPED — ${reason}`);
+    console.warn(`[LEE Gym EMAIL] SKIPPED — ${reason}`);
     return {
       sent: false,
       skipped: true,
@@ -111,7 +111,7 @@ async function sendEmail({ to, subject, html, text, replyTo }) {
   const recipient = (to || cfg.ownerEmail).trim();
   if (!EMAIL_REGEX.test(recipient)) {
     const reason = 'Invalid recipient email address.';
-    console.error(`[FITZONE EMAIL] FAILED — ${reason}`);
+    console.error(`[LEE Gym EMAIL] FAILED — ${reason}`);
     return {
       sent: false,
       skipped: false,
@@ -152,7 +152,7 @@ async function sendEmail({ to, subject, html, text, replyTo }) {
     if (!response.ok) {
       const providerMsg = data.message || data.error || `HTTP ${response.status}`;
       console.error(
-        `[FITZONE EMAIL] FAILED — Resend returned ${response.status} for ${maskEmail(recipient)}: ${providerMsg}`
+        `[LEE Gym EMAIL] FAILED — Resend returned ${response.status} for ${maskEmail(recipient)}: ${providerMsg}`
       );
       return {
         sent: false,
@@ -164,7 +164,7 @@ async function sendEmail({ to, subject, html, text, replyTo }) {
     }
 
     console.log(
-      `[FITZONE EMAIL] SENT — id=${data.id || 'unknown'} to=${maskEmail(recipient)} subject="${payload.subject}"`
+      `[LEE Gym EMAIL] SENT — id=${data.id || 'unknown'} to=${maskEmail(recipient)} subject="${payload.subject}"`
     );
     return {
       sent: true,
@@ -178,7 +178,7 @@ async function sendEmail({ to, subject, html, text, replyTo }) {
     const reason = isTimeout
       ? `Request timed out after ${cfg.timeoutMs}ms`
       : err?.message || 'Network error while sending email';
-    console.error(`[FITZONE EMAIL] FAILED — ${reason}`);
+    console.error(`[LEE Gym EMAIL] FAILED — ${reason}`);
     return {
       sent: false,
       skipped: false,
@@ -221,7 +221,7 @@ function buildEmailLayout({ heading, intro, rows, footer }) {
   <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:10px;overflow:hidden;border:1px solid #e5e7eb;">
     <tr>
       <td style="background:#090B09;padding:20px 24px;border-bottom:3px solid #B6FF00;">
-        <div style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#B6FF00;font-weight:700;">FITZONE Gym &amp; Fitness Club</div>
+        <div style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#B6FF00;font-weight:700;">LEE Gym Gym &amp; Fitness Club</div>
         <h1 style="margin:6px 0 0;font-size:20px;color:#ffffff;font-weight:700;">${escapeHtml(heading)}</h1>
       </td>
     </tr>
@@ -271,7 +271,7 @@ async function sendRegistrationNotification(registration) {
   });
 
   const text = [
-    'New Member Registration - FITZONE Gym & Fitness Club',
+    'New Member Registration - LEE Gym Gym & Fitness Club',
     '',
     buildRowsText(rows),
     '',
@@ -312,7 +312,7 @@ async function sendEnquiryNotification(enquiry) {
   });
 
   const text = [
-    'New Membership Enquiry - FITZONE Gym & Fitness Club',
+    'New Membership Enquiry - LEE Gym Gym & Fitness Club',
     '',
     buildRowsText(rows),
     '',

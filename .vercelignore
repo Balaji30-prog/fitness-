@@ -1,0 +1,9 @@
+.env
+.env.*
+server/data
+*.log
+*.ps1
+*.bat
+tests
+scripts
+supabase

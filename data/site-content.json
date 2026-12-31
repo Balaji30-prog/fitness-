@@ -1,0 +1,1283 @@
+{
+  "brand": {
+    "name": "LEE Gym",
+    "fullName": "LEE Gym & Fitness Club",
+    "tagline": "Train Hard. Eat Smart. Stay Strong.",
+    "description": "LEE Gym is a modern strength, conditioning, and lifestyle fitness club designed to support every stage of your training journey."
+  },
+  "api": {
+    "baseUrl": "/api",
+    "mode": "auto"
+  },
+  "contact": {
+    "address": "No 296/3 297, Sathyamoorthy Rd, near Sri Vaari Super Market, Arani Palayam",
+    "phone": "7010622566",
+    "email": "balaji2909.s@gmail.com",
+    "hours": "Open 24 Hours",
+    "whatsappNumber": "",
+    "whatsappMessage": "Hello LEE Gym! I am interested in joining your gym. Please share your membership plans and available facilities.",
+    "googleMapsUrl": "https://maps.app.goo.gl/osoqyUxY7TRnsdqB9?g_st=aw",
+    "googleMapsEmbedUrl": ""
+  },
+  "socials": [
+    {
+      "id": "instagram",
+      "label": "Instagram",
+      "url": "https://www.instagram.com/lee_fitness_center/"
+    }
+  ],
+  "stats": [
+    {
+      "id": "programs",
+      "label": "Training Programs",
+      "numericValue": 6,
+      "icon": "target"
+    },
+    {
+      "id": "facilities",
+      "label": "Training Zones",
+      "numericValue": 6,
+      "icon": "dumbbell"
+    },
+    {
+      "id": "hours",
+      "label": "Open Hours Daily",
+      "numericValue": 24,
+      "icon": "calendar"
+    },
+    {
+      "id": "plans",
+      "label": "Membership Plans",
+      "numericValue": 3,
+      "icon": "award"
+    }
+  ],
+  "aboutBenefits": [
+    "Modern fitness equipment",
+    "Professional coaching",
+    "Personalized workout programs",
+    "Supportive fitness community",
+    "Nutrition guidance",
+    "Clean and organized training environment"
+  ],
+  "facilities": [
+    {
+      "id": "strength",
+      "num": "01",
+      "name": "Strength Training Zone",
+      "icon": "dumbbell",
+      "image": "assets/images/facilities/facility-strength.jpg",
+      "alt": "Matte black power racks and calibrated plates in the Strength Training Zone",
+      "description": "Dedicated racks, benches, and plate-loaded stations built for structured progressive strength work."
+    },
+    {
+      "id": "cardio",
+      "num": "02",
+      "name": "Cardio Training Zone",
+      "icon": "heartPulse",
+      "image": "assets/images/facilities/facility-cardio.jpg",
+      "alt": "Modern treadmills and stair climbers inside the dark Cardio Training Zone",
+      "description": "Conditioning machines for endurance building, heart-rate training, warm-ups, and active recovery."
+    },
+    {
+      "id": "functional",
+      "num": "03",
+      "name": "Functional Fitness Zone",
+      "icon": "zap",
+      "image": "assets/images/facilities/facility-functional.jpg",
+      "alt": "Sprint turf track, push sled, kettlebells, and plyometric boxes in the Functional Fitness Zone",
+      "description": "Open turf space with sleds, kettlebells, ropes, and boxes designed for athletic movement."
+    },
+    {
+      "id": "free-weights",
+      "num": "04",
+      "name": "Free Weights Area",
+      "icon": "activity",
+      "image": "assets/images/facilities/facility-freeweights.jpg",
+      "alt": "Full rack of matte black dumbbells and adjustable benches in the Free Weights Area",
+      "description": "Organized dumbbell racks, barbells, and adjustable benches in an uncluttered training floor."
+    },
+    {
+      "id": "personal-training",
+      "num": "05",
+      "name": "Personal Training Zone",
+      "icon": "shield",
+      "image": "assets/images/facilities/facility-pt.jpg",
+      "alt": "Coach guiding an athlete during a barbell squat form check in the Personal Training Zone",
+      "description": "Focused coaching space for one-on-one technique review, accountability, and custom programming."
+    },
+    {
+      "id": "group-workout",
+      "num": "06",
+      "name": "Group Workout Area",
+      "icon": "users",
+      "image": "assets/images/facilities/facility-group.jpg",
+      "alt": "Structured studio floor prepared for small-group conditioning workouts",
+      "description": "High-energy floor reserved for guided small-group circuits, mobility sessions, and conditioning classes."
+    }
+  ],
+  "memberships": [
+    {
+      "id": "monthly",
+      "name": "Monthly Membership",
+      "duration": "1 Month",
+      "durationMonths": 1,
+      "price": "₹1,000/-",
+      "priceNote": "For 1 month",
+      "featured": false,
+      "badge": "",
+      "features": [
+        "Gym access",
+        "Strength training facilities",
+        "Cardio facilities",
+        "Basic workout guidance"
+      ]
+    },
+    {
+      "id": "quarterly",
+      "name": "Quarterly Membership",
+      "duration": "3 Months",
+      "durationMonths": 3,
+      "price": "₹2,500/-",
+      "priceNote": "For 3 months",
+      "featured": true,
+      "badge": "Recommended Plan",
+      "features": [
+        "Gym access",
+        "Structured workout guidance",
+        "Fitness progress support",
+        "Additional membership benefits"
+      ]
+    },
+    {
+      "id": "yearly",
+      "name": "Yearly Membership",
+      "duration": "12 Months",
+      "durationMonths": 12,
+      "price": "₹10,000/-",
+      "priceNote": "For 12 months",
+      "featured": false,
+      "badge": "",
+      "features": [
+        "Gym access",
+        "Long-term fitness support",
+        "Personalized program options",
+        "Additional membership benefits"
+      ]
+    }
+  ],
+  "workouts": [
+    {
+      "id": "beginner-foundation",
+      "category": "Beginner",
+      "name": "Full-Body Foundation",
+      "image": "assets/images/workouts/workout-beginner.jpg",
+      "alt": "Athlete performing a controlled goblet squat with a dumbbell",
+      "description": "Learn safe movement patterns, balanced full-body fundamentals, and steady cardio habits.",
+      "focus": "Technique, Mobility & Consistency",
+      "details": {
+        "overview": "Designed for newcomers returning to or starting structured training. Emphasis is placed on gradual progression, proper exercise form, and sustainable consistency.",
+        "highlights": [
+          "Basic strength training using machines and light dumbbells",
+          "Walking and low-impact cardio exercises",
+          "Full-body workout fundamentals",
+          "Mobility and flexibility warm-up routines",
+          "Exercise technique development with coach oversight"
+        ],
+        "note": "Always consult a qualified coach or healthcare professional before beginning a new exercise program. Stop if you experience pain or discomfort."
+      }
+    },
+    {
+      "id": "beginner-mobility",
+      "category": "Beginner",
+      "name": "Mobility & Active Start",
+      "image": "assets/images/facilities/facility-cardio.jpg",
+      "alt": "Cardio and movement preparation zone inside LEE Gym",
+      "description": "Low-impact conditioning paired with joint mobility work to build confidence and daily stamina.",
+      "focus": "Walking, Cardio & Flexibility",
+      "details": {
+        "overview": "A welcoming introductory routine pairing guided walking/incline cardio sessions with full-body stretching and core stability fundamentals.",
+        "highlights": [
+          "Guided walking and steady-state cardio intervals",
+          "Core bracing and posture fundamentals",
+          "Hip, shoulder, and thoracic mobility drills",
+          "Balanced recovery and cool-down habits"
+        ],
+        "note": "Intensity and duration should be adjusted to your current comfort and fitness level."
+      }
+    },
+    {
+      "id": "intermediate-strength",
+      "category": "Intermediate",
+      "name": "Strength & Hypertrophy",
+      "image": "assets/images/workouts/workout-intermediate.jpg",
+      "alt": "Athlete performing a barbell bent-over row beside a black steel power rack",
+      "description": "Progressive resistance programming targeting lean muscle development and balanced overall strength.",
+      "focus": "Weight Training & Muscle Building",
+      "details": {
+        "overview": "Ideal for members already comfortable with core barbell and dumbbell movements who want structured splits and progressive overload tracking.",
+        "highlights": [
+          "Structured strength development sessions",
+          "Free-weight barbell and dumbbell training",
+          "Muscle-building accessory volume",
+          "Endurance pairings and recovery balance"
+        ],
+        "note": "Focus on controlled repetitions and steady load progression rather than maximal weights."
+      }
+    },
+    {
+      "id": "intermediate-functional",
+      "category": "Intermediate",
+      "name": "Functional Endurance",
+      "image": "assets/images/facilities/facility-functional.jpg",
+      "alt": "Functional training sled, turf lane, and kettlebells",
+      "description": "Combine kettlebells, sled work, and circuit intervals to improve stamina and real-world strength.",
+      "focus": "Endurance & Functional Exercises",
+      "details": {
+        "overview": "A dynamic blend of resistance training and metabolic conditioning engineered to challenge work capacity across multiple planes of motion.",
+        "highlights": [
+          "Kettlebell carries, swings, and functional patterns",
+          "Sled pushes and turf conditioning blocks",
+          "Aerobic and muscular endurance progression",
+          "Core rotation and stability drills"
+        ],
+        "note": "Individual rest intervals can be scaled according to training readiness."
+      }
+    },
+    {
+      "id": "advanced-performance",
+      "category": "Advanced",
+      "name": "Athletic Performance",
+      "image": "assets/images/workouts/workout-advanced.jpg",
+      "alt": "Focused athlete training with battle ropes and chalk dust in dark studio",
+      "description": "High-intensity conditioning and advanced resistance training for experienced athletes.",
+      "focus": "High-Intensity & Conditioning",
+      "details": {
+        "overview": "Structured for experienced lifters and athletes seeking demanding resistance blocks, explosive conditioning, and performance-focused periodization.",
+        "highlights": [
+          "Advanced strength training progressions",
+          "High-intensity conditioning intervals",
+          "Performance development blocks",
+          "Advanced resistance and barbell variations",
+          "Athletic agility and work-capacity drills"
+        ],
+        "note": "Requires solid foundational technique. Supervision is recommended for high-intensity and technical lifts."
+      }
+    },
+    {
+      "id": "advanced-power",
+      "category": "Advanced",
+      "name": "Strength & Conditioning Lab",
+      "image": "assets/images/gallery/conditioning-ropes.jpg",
+      "alt": "Athlete executing explosive conditioning battle rope waves",
+      "description": "Periodized power blocks pairing compound strength lifts with structured energy-system work.",
+      "focus": "Power & Advanced Resistance",
+      "details": {
+        "overview": "Focused training cycle built around disciplined volume management, technical barbell strength, and targeted conditioning finishers.",
+        "highlights": [
+          "Compound lift periodization and technique refinement",
+          "Energy-system conditioning protocols",
+          "Fatigue management and deload scheduling",
+          "Individualized coaching check-ins"
+        ],
+        "note": "Individual outcomes vary depending on consistency, nutrition, sleep, and training history."
+      }
+    }
+  ],
+  "nutrition": [
+    {
+      "id": "oatmeal-bowl",
+      "category": "Breakfast",
+      "name": "Protein Oatmeal Bowl",
+      "image": "https://images.unsplash.com/photo-1686344234276-dc3ac6f284ff?fm=jpg&q=80&w=900&auto=format&fit=crop",
+      "alt": "Oatmeal bowl topped with berries and seeds",
+      "description": "Warm rolled oats paired with protein source, seasonal berries, and seeds for steady morning energy.",
+      "calories": "[Value] kcal",
+      "protein": "[Value] g",
+      "carbs": "[Value] g",
+      "fat": "[Value] g",
+      "ingredients": [
+        "Rolled oats",
+        "Choice of protein powder or milk",
+        "Fresh berries",
+        "Chia or flax seeds",
+        "Crushed nuts (optional)"
+      ]
+    },
+    {
+      "id": "veg-omelette",
+      "category": "Breakfast",
+      "name": "Vegetable Omelette",
+      "image": "https://images.unsplash.com/photo-1525351484163-7529414344d8?fm=jpg&q=80&w=900&auto=format&fit=crop",
+      "alt": "Freshly prepared egg and vegetable breakfast plate",
+      "description": "Savory eggs folded with spinach, bell peppers, tomatoes, and herbs for a protein-forward start.",
+      "calories": "[Value] kcal",
+      "protein": "[Value] g",
+      "carbs": "[Value] g",
+      "fat": "[Value] g",
+      "ingredients": [
+        "Whole eggs or egg whites",
+        "Baby spinach",
+        "Bell peppers & onion",
+        "Cherry tomatoes",
+        "Olive oil spray & herbs"
+      ]
+    },
+    {
+      "id": "yogurt-fruit-bowl",
+      "category": "Breakfast",
+      "name": "Greek Yogurt and Fruit Bowl",
+      "image": "https://images.unsplash.com/photo-1488477181946-6428a0291777?fm=jpg&q=80&w=900&auto=format&fit=crop",
+      "alt": "Creamy Greek yogurt bowl layered with fresh fruit",
+      "description": "Thick Greek yogurt topped with sliced seasonal fruit, toasted oats, and a light crunch of nuts.",
+      "calories": "[Value] kcal",
+      "protein": "[Value] g",
+      "carbs": "[Value] g",
+      "fat": "[Value] g",
+      "ingredients": [
+        "Plain Greek yogurt",
+        "Mixed berries or banana",
+        "Pumpkin seeds",
+        "Optional light drizzle of honey"
+      ]
+    },
+    {
+      "id": "chicken-rice",
+      "category": "Lunch",
+      "name": "Grilled Chicken and Rice",
+      "image": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?fm=jpg&q=80&w=900&auto=format&fit=crop",
+      "alt": "Balanced grilled protein bowl with fresh vegetables and grains",
+      "description": "Seasoned grilled chicken breast served alongside steamed rice and crisp roasted greens.",
+      "calories": "[Value] kcal",
+      "protein": "[Value] g",
+      "carbs": "[Value] g",
+      "fat": "[Value] g",
+      "ingredients": [
+        "Grilled chicken breast",
+        "Steamed brown or jasmine rice",
+        "Roasted broccoli",
+        "Mixed herbs & lemon"
+      ]
+    },
+    {
+      "id": "paneer-bowl",
+      "category": "Lunch",
+      "name": "Paneer and Vegetable Bowl",
+      "image": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?fm=jpg&q=80&w=900&auto=format&fit=crop",
+      "alt": "Colorful vegetarian protein and roasted vegetable bowl",
+      "description": "Lightly seared paneer paired with spiced seasonal vegetables and complex carbohydrate sides.",
+      "calories": "[Value] kcal",
+      "protein": "[Value] g",
+      "carbs": "[Value] g",
+      "fat": "[Value] g",
+      "ingredients": [
+        "Low-fat paneer cubes",
+        "Bell peppers & zucchini",
+        "Leafy greens",
+        "Mild spice rub",
+        "Whole grain side"
+      ]
+    },
+    {
+      "id": "grain-salad",
+      "category": "Lunch",
+      "name": "Balanced Grain Salad",
+      "image": "https://images.unsplash.com/photo-1540420773420-3366772f4999?fm=jpg&q=80&w=900&auto=format&fit=crop",
+      "alt": "Fresh balanced grain and greens salad",
+      "description": "Hearty whole grains tossed with colorful vegetables, legumes, and a light vinaigrette.",
+      "calories": "[Value] kcal",
+      "protein": "[Value] g",
+      "carbs": "[Value] g",
+      "fat": "[Value] g",
+      "ingredients": [
+        "Cooked quinoa or millets",
+        "Cucumber & cherry tomatoes",
+        "Chickpeas or edamame",
+        "Lemon-olive oil dressing"
+      ]
+    },
+    {
+      "id": "grilled-fish",
+      "category": "Dinner",
+      "name": "Grilled Fish and Vegetables",
+      "image": "https://images.unsplash.com/photo-1467003909585-2f8a72700288?fm=jpg&q=80&w=900&auto=format&fit=crop",
+      "alt": "Grilled fish fillet plated with seasonal vegetables",
+      "description": "Herb-grilled fish fillet paired with tender steamed and roasted vegetables for a light evening meal.",
+      "calories": "[Value] kcal",
+      "protein": "[Value] g",
+      "carbs": "[Value] g",
+      "fat": "[Value] g",
+      "ingredients": [
+        "White fish or salmon fillet",
+        "Asparagus or green beans",
+        "Lemon & garlic seasoning",
+        "Side mixed salad"
+      ]
+    },
+    {
+      "id": "tofu-brown-rice",
+      "category": "Dinner",
+      "name": "Tofu and Brown Rice",
+      "image": "https://images.unsplash.com/photo-1543339308-43e59d6b73a6?fm=jpg&q=80&w=900&auto=format&fit=crop",
+      "alt": "Plant-based tofu and brown rice dinner bowl",
+      "description": "Crispy pan-seared tofu glazed gently with ginger and garlic over fiber-rich brown rice.",
+      "calories": "[Value] kcal",
+      "protein": "[Value] g",
+      "carbs": "[Value] g",
+      "fat": "[Value] g",
+      "ingredients": [
+        "Firm tofu cubes",
+        "Cooked brown rice",
+        "Steamed broccoli & carrots",
+        "Sesame seeds & ginger"
+      ]
+    },
+    {
+      "id": "protein-salad",
+      "category": "Dinner",
+      "name": "Protein-Rich Salad",
+      "image": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?fm=jpg&q=80&w=900&auto=format&fit=crop",
+      "alt": "Fresh protein-rich evening salad bowl",
+      "description": "Crisp leafy greens topped with lean protein, roasted vegetables, and healthy fats.",
+      "calories": "[Value] kcal",
+      "protein": "[Value] g",
+      "carbs": "[Value] g",
+      "fat": "[Value] g",
+      "ingredients": [
+        "Mixed salad greens",
+        "Grilled lean protein or beans",
+        "Avocado slices",
+        "Light herb dressing"
+      ]
+    },
+    {
+      "id": "mixed-nuts",
+      "category": "Healthy Snacks",
+      "name": "Mixed Nuts",
+      "image": "https://images.unsplash.com/photo-1599599810769-bcde5a160d32?fm=jpg&q=80&w=900&auto=format&fit=crop",
+      "alt": "Portioned assortment of roasted mixed nuts",
+      "description": "A measured handful of unsalted almonds, walnuts, and cashews for convenient afternoon energy.",
+      "calories": "[Value] kcal",
+      "protein": "[Value] g",
+      "carbs": "[Value] g",
+      "fat": "[Value] g",
+      "ingredients": [
+        "Raw or dry-roasted almonds",
+        "Walnuts",
+        "Cashews",
+        "Pumpkin seeds (optional)"
+      ]
+    },
+    {
+      "id": "fruit-yogurt",
+      "category": "Healthy Snacks",
+      "name": "Fruit and Yogurt",
+      "image": "https://images.unsplash.com/photo-1488477181946-6428a0291777?fm=jpg&q=80&w=900&auto=format&fit=crop",
+      "alt": "Fresh fruit served with plain yogurt",
+      "description": "Light post-workout snack combining refreshing fruit carbohydrates with creamy protein-rich yogurt.",
+      "calories": "[Value] kcal",
+      "protein": "[Value] g",
+      "carbs": "[Value] g",
+      "fat": "[Value] g",
+      "ingredients": [
+        "Plain yogurt",
+        "Chopped apple, berries, or papaya",
+        "Pinch of cinnamon"
+      ]
+    },
+    {
+      "id": "protein-smoothie",
+      "category": "Healthy Snacks",
+      "name": "Protein Smoothie",
+      "image": "https://images.unsplash.com/photo-1553530666-ba11a7da3888?fm=jpg&q=80&w=900&auto=format&fit=crop",
+      "alt": "Chilled blended protein smoothie glass",
+      "description": "Quick blended smoothie pairing milk or water, protein powder, banana, and ice for easy refueling.",
+      "calories": "[Value] kcal",
+      "protein": "[Value] g",
+      "carbs": "[Value] g",
+      "fat": "[Value] g",
+      "ingredients": [
+        "Milk or plant-based alternative",
+        "1 scoop protein (as preferred)",
+        "Frozen banana or berries",
+        "Ice cubes"
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "id": "trainer-1",
+      "name": "Coach Premiee",
+      "designation": "Trainer",
+      "experience": "Contact for details",
+      "image": "assets/images/facilities/facility-pt.jpg",
+      "alt": "Personal training session at the gym",
+      "specialities": [],
+      "bio": "Connect with Coach Premiee on Instagram for training enquiries.",
+      "instagram": "https://www.instagram.com/coach_premiee/"
+    }
+  ],
+  "gallery": [
+    {
+      "id": "gal-1",
+      "category": "Gym Interior",
+      "title": "Main Training Floor",
+      "image": "assets/images/about/about-interior.jpg",
+      "alt": "LEE Gym dark architectural concrete main training floor",
+      "wide": true
+    },
+    {
+      "id": "gal-2",
+      "category": "Fitness Equipment",
+      "title": "Power Rack Lineup",
+      "image": "assets/images/facilities/facility-strength.jpg",
+      "alt": "Matte black power racks and calibrated plates"
+    },
+    {
+      "id": "gal-3",
+      "category": "Fitness Equipment",
+      "title": "Free Weights Rack",
+      "image": "assets/images/facilities/facility-freeweights.jpg",
+      "alt": "Symmetrical matte black dumbbell rack and adjustable benches"
+    },
+    {
+      "id": "gal-4",
+      "category": "Workout Sessions",
+      "title": "Barbell Technique",
+      "image": "assets/images/workouts/workout-intermediate.jpg",
+      "alt": "Athlete performing controlled barbell bent-over row"
+    },
+    {
+      "id": "gal-5",
+      "category": "Personal Training",
+      "title": "One-on-One Coaching",
+      "image": "assets/images/facilities/facility-pt.jpg",
+      "alt": "Coach checking squat mechanics during personal training"
+    },
+    {
+      "id": "gal-6",
+      "category": "Group Fitness",
+      "title": "Turf Conditioning Zone",
+      "image": "assets/images/facilities/facility-functional.jpg",
+      "alt": "Indoor sprint turf lane prepared for group conditioning"
+    },
+    {
+      "id": "gal-7",
+      "category": "Workout Sessions",
+      "title": "Battle Ropes Intensity",
+      "image": "assets/images/workouts/workout-advanced.jpg",
+      "alt": "High-intensity battle rope waves with chalk dust",
+      "wide": true
+    },
+    {
+      "id": "gal-8",
+      "category": "Trainer Activities",
+      "title": "Goblet Squat Coaching",
+      "image": "assets/images/workouts/workout-beginner.jpg",
+      "alt": "Demonstration of goblet squat depth and posture"
+    },
+    {
+      "id": "gal-9",
+      "category": "Gym Interior",
+      "title": "Cardio Deck",
+      "image": "assets/images/facilities/facility-cardio.jpg",
+      "alt": "Modern cardio deck with evening city lighting"
+    }
+  ],
+  "videos": [
+    {
+      "id": "vid-1",
+      "title": "Club Tour & Training Floor",
+      "category": "Gym Tour",
+      "thumbnail": "assets/images/about/about-interior.jpg",
+      "videoUrl": "",
+      "note": "Add an authorized MP4/WebM file path in js/config.js to enable native video playback here."
+    },
+    {
+      "id": "vid-2",
+      "title": "Strength & Conditioning Highlights",
+      "category": "Workout Preview",
+      "thumbnail": "assets/images/workouts/workout-advanced.jpg",
+      "videoUrl": "",
+      "note": "Configure your gym highlight reel in js/config.js (muted preview recommended)."
+    },
+    {
+      "id": "vid-3",
+      "title": "Personal Coaching Experience",
+      "category": "Coaching",
+      "thumbnail": "assets/images/facilities/facility-pt.jpg",
+      "videoUrl": "",
+      "note": "Add an authorized coaching clip in js/config.js to showcase your training team."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How do I join LEE Gym?",
+      "answer": "You can submit a membership enquiry through the Contact form below or complete our Online Membership Registration form directly on this page. Our team will confirm plan details and schedule your onboarding visit."
+    },
+    {
+      "question": "Is the gym suitable for beginners?",
+      "answer": "Yes. Our Beginner program category focuses on exercise technique, mobility, and gradual full-body fundamentals so newcomers can train safely and build confidence."
+    },
+    {
+      "question": "Are personal training sessions available?",
+      "answer": "One-on-one personal training options are available inside our dedicated Personal Training Zone. Contact us or select a trainer card to enquire about availability and schedules."
+    },
+    {
+      "question": "What membership plans are available?",
+      "answer": "LEE Gym offers 1-month membership for ₹1,000/-, 3-month membership for ₹2,500/-, and annual membership for ₹10,000/-. "
+    },
+    {
+      "question": "What are the gym opening hours?",
+      "answer": "LEE Gym is open 24 hours a day."
+    },
+    {
+      "question": "Can I visit the gym before purchasing a membership?",
+      "answer": "Yes, prospective members are welcome to enquire about a guided facility tour before choosing a membership plan. Send us a message to arrange a convenient time."
+    },
+    {
+      "question": "How can I contact a trainer?",
+      "answer": "Click Enquire Now on any trainer profile card in the Meet Your Coaches section. Your enquiry form message will automatically pre-fill with that trainer’s name."
+    }
+  ],
+  "testimonials": [],
+  "copy": {
+    "copy1": {
+      "lead": "More Than",
+      "accent": "Just a Gym.",
+      "tail": ""
+    },
+    "copy2": {
+      "lead": "Built for",
+      "accent": "Serious Training.",
+      "tail": ""
+    },
+    "copy3": {
+      "lead": "Invest In Your",
+      "accent": "Strength.",
+      "tail": ""
+    },
+    "copy4": {
+      "lead": "Train At",
+      "accent": "Your Level.",
+      "tail": ""
+    },
+    "copy5": {
+      "lead": "Meet Your",
+      "accent": "Coaches.",
+      "tail": ""
+    },
+    "copy6": {
+      "lead": "Meal",
+      "accent": "Ideas.",
+      "tail": ""
+    },
+    "copy7": {
+      "lead": "Inside",
+      "accent": "LEE Gym.",
+      "tail": ""
+    },
+    "copy8": {
+      "lead": "Your Membership",
+      "accent": "Journey.",
+      "tail": ""
+    },
+    "copy9": {
+      "lead": "Frequently Asked",
+      "accent": "Questions.",
+      "tail": ""
+    },
+    "copy10": {
+      "lead": "Your Transformation",
+      "accent": "Starts Today.",
+      "tail": ""
+    },
+    "copy11": {
+      "lead": "Start Your",
+      "accent": "Enquiry.",
+      "tail": ""
+    },
+    "copy12": {
+      "text": "Skip to main content"
+    },
+    "copy13": {
+      "text": "Gym"
+    },
+    "copy14": {
+      "text": "Gym & Fitness Club"
+    },
+    "copy15": {
+      "text": "Home"
+    },
+    "copy16": {
+      "text": "About"
+    },
+    "copy17": {
+      "text": "Membership"
+    },
+    "copy18": {
+      "text": "Workouts"
+    },
+    "copy19": {
+      "text": "Trainers"
+    },
+    "copy20": {
+      "text": "Nutrition"
+    },
+    "copy21": {
+      "text": "Gallery"
+    },
+    "copy22": {
+      "text": "Contact"
+    },
+    "copy23": {
+      "text": "Join Now"
+    },
+    "copy24": {
+      "text": "Gym"
+    },
+    "copy25": {
+      "text": "Home"
+    },
+    "copy26": {
+      "text": "About"
+    },
+    "copy27": {
+      "text": "Facilities"
+    },
+    "copy28": {
+      "text": "Membership"
+    },
+    "copy29": {
+      "text": "Workouts"
+    },
+    "copy30": {
+      "text": "Trainers"
+    },
+    "copy31": {
+      "text": "Nutrition"
+    },
+    "copy32": {
+      "text": "Gallery"
+    },
+    "copy33": {
+      "text": "Contact"
+    },
+    "copy34": {
+      "text": "Join Now"
+    },
+    "copy35": {
+      "text": "Online Registration"
+    },
+    "copy36": {
+      "text": "Welcome to LEE Gym & Fitness Club"
+    },
+    "copy37": {
+      "text": "Strongest Self."
+    },
+    "copy38": {
+      "text": "Transform your lifestyle with professional coaching, premium fitness equipment, personalized workout programs and expert nutrition guidance. Your fitness journey starts here."
+    },
+    "copy39": {
+      "text": "Join Now"
+    },
+    "copy40": {
+      "text": "Explore Programs"
+    },
+    "copy41": {
+      "text": "Explore the programs, training zones and membership options available at the club."
+    },
+    "copy42": {
+      "text": "Train Hard. Eat Smart."
+    },
+    "copy43": {
+      "text": "Who We Are"
+    },
+    "copy44": {
+      "text": "LEE Gym is designed to help individuals build strength, improve fitness and develop sustainable healthy habits. Our training environment combines modern equipment, structured workout programs and personalized guidance to support every stage of your fitness journey."
+    },
+    "copy45": {
+      "text": "Whether you are stepping onto the gym floor for the first time, balancing college or work schedules, or pushing toward peak athletic performance, LEE Gym gives you the focus, space, and coaching structure to stay consistent."
+    },
+    "copy46": {
+      "text": "Our Mission"
+    },
+    "copy47": {
+      "text": "To make structured strength training, movement coaching, and practical nutrition guidance approachable and sustainable for every member."
+    },
+    "copy48": {
+      "text": "Our Vision"
+    },
+    "copy49": {
+      "text": "To build a disciplined, welcoming fitness community where long-term health, confidence, and physical resilience come first."
+    },
+    "copy50": {
+      "text": "Explore Facilities"
+    },
+    "copy51": {
+      "text": "Register Online"
+    },
+    "copy52": {
+      "text": "Training Environment"
+    },
+    "copy53": {
+      "text": "Explore spaces for strength, cardio, functional fitness and guided training."
+    },
+    "copy54": {
+      "text": "Membership Options"
+    },
+    "copy55": {
+      "text": "Choose a flexible duration that matches your training commitment. Select any plan to pre-fill an enquiry or register online instantly."
+    },
+    "copy56": {
+      "text": "Membership rates: 1 month ₹1,000/-, 3 months ₹2,500/-, and 12 months ₹10,000/-."
+    },
+    "copy57": {
+      "text": "Structured Training"
+    },
+    "copy58": {
+      "text": "Filter programs by experience level to explore movement focus, progression guidelines, and coaching structure."
+    },
+    "copy59": {
+      "text": "All Levels"
+    },
+    "copy60": {
+      "text": "Beginner"
+    },
+    "copy61": {
+      "text": "Intermediate"
+    },
+    "copy62": {
+      "text": "Advanced"
+    },
+    "copy63": {
+      "text": "Coaching Team"
+    },
+    "copy64": {
+      "text": "Meet the coaching team and enquire about personal training sessions."
+    },
+    "copy65": {
+      "text": "Everyday Nutrition"
+    },
+    "copy66": {
+      "text": "Explore practical meal ideas and their typical ingredients. Portions and dietary needs vary."
+    },
+    "copy67": {
+      "text": "Breakfast"
+    },
+    "copy68": {
+      "text": "Lunch"
+    },
+    "copy69": {
+      "text": "Dinner"
+    },
+    "copy70": {
+      "text": "Snacks"
+    },
+    "copy71": {
+      "text": "Club Showcase"
+    },
+    "copy72": {
+      "text": "Browse training zones, equipment, and coaching environments. Select any image to view in the full-screen lightbox."
+    },
+    "copy73": {
+      "text": "All"
+    },
+    "copy74": {
+      "text": "Gym Interior"
+    },
+    "copy75": {
+      "text": "Fitness Equipment"
+    },
+    "copy76": {
+      "text": "Workout Sessions"
+    },
+    "copy77": {
+      "text": "Group Fitness"
+    },
+    "copy78": {
+      "text": "Personal Training"
+    },
+    "copy79": {
+      "text": "Trainer Activities"
+    },
+    "copy80": {
+      "text": "Getting Started"
+    },
+    "copy81": {
+      "text": "Follow these steps to request a membership and prepare for your first visit."
+    },
+    "copy82": {
+      "text": "01"
+    },
+    "copy83": {
+      "text": "Choose a plan"
+    },
+    "copy84": {
+      "text": "Compare monthly, quarterly and yearly memberships."
+    },
+    "copy85": {
+      "text": "View plans"
+    },
+    "copy86": {
+      "text": "02"
+    },
+    "copy87": {
+      "text": "Send your request"
+    },
+    "copy88": {
+      "text": "Complete the online registration form or send an enquiry."
+    },
+    "copy89": {
+      "text": "Register online"
+    },
+    "copy90": {
+      "text": "03"
+    },
+    "copy91": {
+      "text": "Plan your visit"
+    },
+    "copy92": {
+      "text": "Our team will contact you to confirm the next steps."
+    },
+    "copy93": {
+      "text": "Contact the club"
+    },
+    "copy94": {
+      "text": "Quick Answers"
+    },
+    "copy95": {
+      "text": "Take Action"
+    },
+    "copy96": {
+      "text": "Take the first step towards a stronger, healthier and more confident version of yourself."
+    },
+    "copy97": {
+      "text": "Become a Member"
+    },
+    "copy98": {
+      "text": "Contact Us"
+    },
+    "copy99": {
+      "text": "Get In Touch"
+    },
+    "copy100": {
+      "text": "Reach out for facility tours, membership details, or personal training enquiries. Ready to join? You can also submit an online registration directly into our member database."
+    },
+    "copy101": {
+      "text": "LEE Gym & Fitness Club"
+    },
+    "copy102": {
+      "text": "Address"
+    },
+    "copy103": {
+      "text": "[Gym Address]"
+    },
+    "copy104": {
+      "text": "Phone"
+    },
+    "copy105": {
+      "text": "[Phone Number]"
+    },
+    "copy106": {
+      "text": "Email"
+    },
+    "copy107": {
+      "text": "[Email Address]"
+    },
+    "copy108": {
+      "text": "Opening Hours"
+    },
+    "copy109": {
+      "text": "[Business Hours]"
+    },
+    "copy110": {
+      "text": "Membership Enquiry"
+    },
+    "copy111": {
+      "text": "Send your enquiry or request a callback."
+    },
+    "copy112": {
+      "text": "Checking storage..."
+    },
+    "copy113": {
+      "text": "Clear"
+    },
+    "copy114": {
+      "text": "Leave empty"
+    },
+    "copy115": {
+      "text": "*"
+    },
+    "copy116": {
+      "text": "*"
+    },
+    "copy117": {
+      "text": "*"
+    },
+    "copy118": {
+      "text": "*"
+    },
+    "copy119": {
+      "text": "Select a plan"
+    },
+    "copy120": {
+      "text": "Monthly Membership (1 Month — ₹1,000/-)"
+    },
+    "copy121": {
+      "text": "Quarterly Membership (3 Months — ₹2,500/-)"
+    },
+    "copy122": {
+      "text": "Annual Membership (12 Months — ₹10,000/-)"
+    },
+    "copy123": {
+      "text": "Personal Training Enquiry"
+    },
+    "copy124": {
+      "text": "Fitness Goal"
+    },
+    "copy125": {
+      "text": "General Fitness"
+    },
+    "copy126": {
+      "text": "Strength & Muscle Building"
+    },
+    "copy127": {
+      "text": "Weight Management"
+    },
+    "copy128": {
+      "text": "Athletic Conditioning"
+    },
+    "copy129": {
+      "text": "Mobility & Recovery"
+    },
+    "copy130": {
+      "text": "Message"
+    },
+    "copy131": {
+      "text": "*"
+    },
+    "copy132": {
+      "text": "Submit Enquiry"
+    },
+    "copy133": {
+      "text": "Full Online Registration"
+    },
+    "copy134": {
+      "text": "Gym"
+    },
+    "copy135": {
+      "text": "Gym & Fitness Club"
+    },
+    "copy136": {
+      "text": "A modern strength, conditioning, and fitness club designed to support every stage of your training journey."
+    },
+    "copy137": {
+      "text": "Train Hard. Eat Smart. Stay Strong."
+    },
+    "copy138": {
+      "text": "Quick Links"
+    },
+    "copy139": {
+      "text": "Home"
+    },
+    "copy140": {
+      "text": "About"
+    },
+    "copy141": {
+      "text": "Membership"
+    },
+    "copy142": {
+      "text": "Workouts"
+    },
+    "copy143": {
+      "text": "Trainers"
+    },
+    "copy144": {
+      "text": "Gallery"
+    },
+    "copy145": {
+      "text": "Contact"
+    },
+    "copy146": {
+      "text": "Services"
+    },
+    "copy147": {
+      "text": "Personal Training"
+    },
+    "copy148": {
+      "text": "Strength Training"
+    },
+    "copy149": {
+      "text": "Functional Fitness"
+    },
+    "copy150": {
+      "text": "Fitness Programs"
+    },
+    "copy151": {
+      "text": "Contact"
+    },
+    "copy152": {
+      "text": "[Address]"
+    },
+    "copy153": {
+      "text": "[Phone Number]"
+    },
+    "copy154": {
+      "text": "[Email Address]"
+    },
+    "copy155": {
+      "text": "[full day]"
+    },
+    "copy156": {
+      "text": "2026"
+    },
+    "copy157": {
+      "text": "Privacy Policy"
+    },
+    "copy158": {
+      "text": "Terms & Conditions"
+    },
+    "copy159": {
+      "text": "Back to Top &uarr;"
+    },
+    "copy160": {
+      "text": "number"
+    },
+    "copy161": {
+      "text": "Details"
+    },
+    "copy162": {
+      "text": "Gallery Image"
+    },
+    "copy163": {
+      "text": "Video"
+    },
+    "copy164": {
+      "text": "Online Membership Registration"
+    },
+    "copy165": {
+      "text": "Checking storage..."
+    },
+    "copy166": {
+      "text": "Submit your registration details online for club staff to review and confirm your membership request."
+    },
+    "copy167": {
+      "text": "Leave  empty"
+    },
+    "copy168": {
+      "text": "*"
+    },
+    "copy169": {
+      "text": "*"
+    },
+    "copy170": {
+      "text": "*"
+    },
+    "copy171": {
+      "text": "*"
+    },
+    "copy172": {
+      "text": "Monthly Membership (1 Month — ₹1,000/-)"
+    },
+    "copy173": {
+      "text": "Quarterly Membership (3 Months — ₹2,500/-)"
+    },
+    "copy174": {
+      "text": "Yearly Membership (12 Months — ₹10,000/-)"
+    },
+    "copy175": {
+      "text": "Primary Goal"
+    },
+    "copy176": {
+      "text": "General Fitness"
+    },
+    "copy177": {
+      "text": "Strength & Muscle Building"
+    },
+    "copy178": {
+      "text": "Weight Management"
+    },
+    "copy179": {
+      "text": "Athletic Conditioning"
+    },
+    "copy180": {
+      "text": "Preferred Start Date"
+    },
+    "copy181": {
+      "text": "Emergency Contact Number"
+    },
+    "copy182": {
+      "text": "Health / Injury Note (Optional)"
+    },
+    "copy183": {
+      "text": "*"
+    },
+    "copy184": {
+      "text": "Submit Online Registration"
+    }
+  },
+  "pageMedia": {
+    "image1": "assets/images/hero/hero-gym.jpg",
+    "image2": "assets/images/about/about-interior.jpg",
+    "image3": "assets/images/about/about-training.jpg",
+    "image4": "assets/images/hero/cta-banner.jpg"
+  },
+  "pageSettings": {
+    "title": "LEE Gym & Fitness | Strength, Fitness & Personal Training",
+    "description": "Discover LEE Gym & Fitness Club. Explore fitness programs, membership plans, professional training, nutrition guidance and modern gym facilities.",
+    "heroTitleLead": "Build Your",
+    "indicators": [
+      [
+        "Premium",
+        "Equipment"
+      ],
+      [
+        "Professional",
+        "Coaching"
+      ],
+      [
+        "Personalized",
+        "Training"
+      ]
+    ],
+    "brandParts": [
+      "LEE",
+      "Gym"
+    ],
+    "footerNotice": "LEE Gym & Fitness Club. All rights reserved.",
+    "allLabel": "All",
+    "categoryLabels": {
+      "Healthy Snacks": "Snacks"
+    },
+    "enquiryExtraPlan": "Personal Training Enquiry",
+    "fitnessGoals": [
+      "General Fitness",
+      "Strength & Muscle Building",
+      "Weight Management",
+      "Athletic Conditioning",
+      "Mobility & Recovery"
+    ],
+    "legal": {
+      "privacy": {
+        "title": "Privacy Policy",
+        "intro": "When you submit an enquiry or registration, LEE Gym uses the details you provide to respond and process your request. Contact the club using the email shown on this page for privacy questions.",
+        "points": [
+          "Enquiries and registrations are stored in the club’s MongoDB Atlas database.",
+          "Only authenticated administrators can access, update, or export stored records.",
+          "Database credentials are kept on the server."
+        ]
+      },
+      "terms": {
+        "title": "Terms & Conditions",
+        "intro": "Membership requests are subject to confirmation by club staff. Contact the club for current membership conditions and cancellation details before joining.",
+        "points": [
+          "Online registration submits a membership request. Club staff confirm activation.",
+          "Meal ideas are for general information and are not personalized medical advice.",
+          "Train responsibly and seek professional guidance when starting new exercises."
+        ]
+      }
+    },
+    "allLevelsLabel": "All Levels"
+  }
+}

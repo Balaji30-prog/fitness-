@@ -7,6 +7,14 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "start": "node server/server.js"
+    "start": "node server/server.js",
+    "preview": "node scripts/preview.js",
+    "setup:atlas": "node scripts/setup-atlas.js",
+    "seed:site": "node scripts/seed-site.js",
+    "upload:media": "node scripts/upload-site-media.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "mongodb": "^8.0.0"
   }
 }
