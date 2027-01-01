@@ -13,6 +13,8 @@
     { "src": "/api/(.*)", "dest": "/api/index.js?__route=$1" },
     { "src": "/", "dest": "/index.html" },
     { "src": "/admin/?", "dest": "/admin.html" },
+    { "src": "/member/?", "dest": "/member.html" },
+    { "src": "/member\\.html", "dest": "/member.html" },
     { "src": "/(index|admin)\\.html", "dest": "/$1.html" },
     { "src": "/(assets|css|js)/(.+)", "dest": "/$1/$2" },
     { "src": "/services/enquiry-service\\.js", "dest": "/services/enquiry-service.js" },

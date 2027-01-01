@@ -31,13 +31,20 @@ class Collection {
   async countDocuments(filter = {}) { return this.rows.filter(row => matches(row, filter)).length; }
   async findOne(filter) { return this.rows.find(row => matches(row, filter)) || null; }
   async insertOne(row) { this.rows.push({ ...row }); }
-  async findOneAndUpdate(filter, update) {
+  async findOneAndUpdate(filter, update, options = {}) {
     let row = await this.findOne(filter);
     if (Array.isArray(update)) {
       const expiry = update[0].$set.expiresAt.$cond[1];
       if (!row) { row = { ...filter, count: 0 }; this.rows.push(row); }
       if (!row.expiresAt || row.expiresAt <= new Date()) { row.count = 0; row.expiresAt = expiry; }
       row.count++;
+      return { ...row };
+    }
+    if (update.$set || update.$unset) {
+      if (!row && !options.upsert) return null;
+      if (!row) { row = { ...filter, ...update.$setOnInsert }; this.rows.push(row); }
+      Object.assign(row, update.$set || {});
+      for (const key of Object.keys(update.$unset || {})) delete row[key];
       return { ...row };
     }
     if (!row) { row = { ...filter, value: 0 }; this.rows.push(row); }

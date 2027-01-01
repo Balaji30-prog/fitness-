@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Member Portal | LEE Gym</title>
+  <link rel="icon" href="/assets/logo/fitzone-mark.svg">
+  <link rel="stylesheet" href="/css/member.css">
+  <script src="/js/member.js" defer></script>
+</head>
+<body>
+  <main class="portal">
+    <a class="brand" href="/">LEE<span>Gym</span></a>
+    <h1>Member portal</h1>
+    <p class="intro">Manage your LEE Gym account and membership requests.</p>
+    <p id="feedback" role="status" aria-live="polite" hidden></p>
+    <section id="login-panel">
+      <h2>Sign in</h2>
+      <form id="login-form">
+        <label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label>
+        <button type="submit">Sign in</button>
+      </form>
+      <div class="links"><button type="button" data-panel="signup">Create an account</button><button type="button" data-panel="recovery">Forgot password?</button></div>
+    </section>
+    <section id="signup-panel" hidden>
+      <h2>Create an account</h2>
+      <p>We’ll email you a link to verify your address and set your password.</p>
+      <form id="signup-form">
+        <label>Full name<input name="name" autocomplete="name" minlength="2" maxlength="100" required></label>
+        <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+        <button type="submit">Send verification link</button>
+      </form>
+      <div class="links"><button type="button" data-panel="login">Back to sign in</button></div>
+    </section>
+    <section id="recovery-panel" hidden>
+      <h2>Reset password</h2>
+      <form id="recovery-form">
+        <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+        <button type="submit">Send reset link</button>
+      </form>
+      <div class="links"><button type="button" data-panel="login">Back to sign in</button></div>
+    </section>
+    <section id="finish-panel" hidden>
+      <h2>Set your password</h2>
+      <form id="finish-form">
+        <label>New password<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
+        <label>Confirm password<input name="confirm" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
+        <button type="submit">Set password and sign in</button>
+      </form>
+    </section>
+    <section id="dashboard-panel" hidden>
+      <h2 id="welcome">Your dashboard</h2>
+      <p id="member-email"></p>
+      <h3>Membership requests</h3>
+      <div id="requests"></div>
+      <a class="action" href="/#membership">Explore memberships</a>
+      <button type="button" id="logout">Sign out</button>
+    </section>
+    <footer><a href="/">Back to website</a><a href="/admin">Admin portal</a></footer>
+  </main>
+</body>
+</html>

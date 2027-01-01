@@ -23,6 +23,7 @@ if (typeof process.loadEnvFile === 'function' && fs.existsSync(ENV_FILE)) {
 
 const { generateCode } = require('./db');
 const { initMongoDatabase } = require('./mongo-db');
+const { validateEmail } = require('./members');
 const {
   SESSION_TTL_MS,
   hashPassword,
@@ -244,6 +245,8 @@ function serveStaticFile(req, res, pathname) {
     decodedPath = '/index.html';
   } else if (decodedPath === '/admin' || decodedPath === '/admin/') {
     decodedPath = '/admin.html';
+  } else if (decodedPath === '/member' || decodedPath === '/member/') {
+    decodedPath = '/member.html';
   }
 
   // Block hidden files and backend directories
@@ -255,7 +258,7 @@ function serveStaticFile(req, res, pathname) {
   }
 
   const lowerPath = decodedPath.toLowerCase();
-  const publicFile = ['/index.html', '/admin.html', '/robots.txt', '/sitemap.xml',
+  const publicFile = ['/index.html', '/admin.html', '/member.html', '/robots.txt', '/sitemap.xml',
     '/services/enquiry-service.js'].includes(lowerPath) || /^\/(assets|css|js)\//.test(lowerPath);
   if (
     !publicFile || decodedPath.includes('\\') || decodedPath.includes('\0') ||
@@ -341,6 +344,46 @@ async function handleApiRequest(req, res, urlObj) {
     }
 
     // ---- AUTH ----
+    if (pathname.startsWith('/api/member/')) {
+      const route = pathname.slice('/api/member/'.length);
+      if (method === 'GET' && route === 'profile') {
+        const profile = await db.members.profile(req);
+        return profile ? sendJson(res, 200, profile) : sendJson(res, 401, { error: 'Please sign in.' });
+      }
+      if (method === 'POST' && route === 'logout') {
+        const cookie = await db.members.logout(req);
+        return sendJson(res, 200, { ok: true }, { 'Set-Cookie': cookie });
+      }
+      if (method === 'POST' && ['request-link', 'finish', 'login'].includes(route)) {
+        const limit = await db.consumeRateLimit('member-' + route, getClientIp(req), 15, 15 * 60 * 1000);
+        if (!limit.allowed) return sendJson(res, 429, { error: 'Too many attempts. Please try again later.' });
+        const body = await readJsonBody(req);
+        const email = validateEmail(body?.email);
+        if (!email) return sendJson(res, 400, { error: 'Enter a valid email address.' });
+        if (route === 'request-link') {
+          const recovery = body.recovery === true;
+          const name = typeof body.name === 'string' ? body.name.trim() : '';
+          if (!recovery && (name.length < 2 || name.length > 100)) return sendJson(res, 400, { error: 'Enter your name.' });
+          const recipientLimit = await db.consumeRateLimit('member-link-email', email, 3, 60 * 60 * 1000);
+          if (!recipientLimit.allowed) return sendJson(res, 429, { error: 'Please wait before requesting another link.' });
+          const result = await db.members.requestLink({ email, name, recovery });
+          if (result.unavailable) return sendJson(res, 503, { error: 'Email delivery is unavailable. Please contact the gym.' });
+          return sendJson(res, 200, { ok: true, message: 'If eligible, a password link has been sent to your email.' });
+        }
+        const password = typeof body.password === 'string' ? body.password : '';
+        if (password.length < 12 || password.length > 128) return sendJson(res, 400, { error: 'Use a password of 12 to 128 characters.' });
+        let cookie;
+        if (route === 'finish') {
+          if (typeof body.token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(body.token)) return sendJson(res, 400, { error: 'Invalid or expired link.' });
+          cookie = await db.members.finish({ email, token: body.token, password }, req);
+        } else {
+          cookie = await db.members.login(email, password, req);
+        }
+        if (!cookie) return sendJson(res, 401, { error: route === 'finish' ? 'Invalid or expired link.' : 'Invalid email or password.' });
+        return sendJson(res, 200, { ok: true }, { 'Set-Cookie': cookie });
+      }
+      return sendJson(res, 404, { error: 'Not found.' });
+    }
     if (method === 'POST' && pathname === '/api/auth/login') {
       const ip = getClientIp(req);
       const limit = await db.consumeRateLimit('login', ip, 8, 15 * 60 * 1000);

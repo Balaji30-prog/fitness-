@@ -86,6 +86,7 @@ async function initMongoDatabase() {
     await database.command({ ping: 1 });
     const limits = database.collection('rate_limits');
     await limits.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+    await database.collection('member_sessions').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
     const limitKey = (scope, identity) => crypto.createHash('sha256').update(scope + ':' + identity).digest('hex');
     async function consumeRateLimit(scope, identity, maximum, windowMs) {
       const now = new Date();
@@ -221,6 +222,7 @@ async function initMongoDatabase() {
     return {
       db: {
         prepare, consumeRateLimit,
+        members: require('./members').createMemberStore(database),
         clearRateLimit: (scope, identity) => limits.deleteOne({ _id: limitKey(scope, identity) }),
         ping: () => database.command({ ping: 1 }, { timeoutMS: 2500 }),
         getSiteContent: () => require('./site-content').getSiteContent(database),
