@@ -7,3 +7,4 @@ server/data/*.db-wal
 .env.*
 !.env.example
 /leegym/
+.vercel

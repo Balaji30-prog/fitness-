@@ -1,5 +1,10 @@
 .env
 .env.*
+.git
+.vercel
+.vscode
+leegym
+node_modules
 server/data
 *.log
 *.ps1
