@@ -108,6 +108,14 @@
 
   async function loadStats() {
     const data = await apiFetch('/admin/stats');
+    const emailStatus = document.getElementById('member-email-status');
+    if (emailStatus) {
+      const status = data.emailStatus;
+      emailStatus.textContent = status?.memberConfirmationConfigured
+        ? 'Registration confirmation emails are enabled.'
+        : 'Registration emails are disabled. Complete the server email setup. Missing settings: ' +
+          (status?.memberConfirmationMissing || []).join(', ');
+    }
     document.getElementById('kpi-reg-total').textContent = data.registrations.total;
     document.getElementById('kpi-reg-pending').textContent = `${data.registrations.pending} pending review`;
     document.getElementById('kpi-reg-active').textContent = data.registrations.active;

@@ -10,11 +10,14 @@
     "start": "node server/server.js",
     "preview": "node scripts/preview.js",
     "setup:atlas": "node scripts/setup-atlas.js",
+    "setup:gmail": "node scripts/setup-gmail.js",
+    "setup:gmail:web": "node scripts/setup-gmail-web.js",
     "seed:site": "node scripts/seed-site.js",
     "upload:media": "node scripts/upload-site-media.js",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {
-    "mongodb": "^8.0.0"
+    "mongodb": "^8.0.0",
+    "nodemailer": "^11.4.1"
   }
 }

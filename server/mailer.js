@@ -50,24 +50,42 @@ function formatRegistrationDate(dateStr, timeZone = process.env.EMAIL_TIMEZONE |
   };
 }
 
-function getEmailConfig() {
+function getEmailConfig({ requireOwner = true, requireSender = false } = {}) {
+  const provider = (process.env.EMAIL_PROVIDER || 'resend').trim().toLowerCase();
   const apiKey = (process.env.RESEND_API_KEY || '').trim();
+  const gmailUser = (process.env.GMAIL_USER || '').trim();
+  const gmailPassword = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s/g, '');
   const ownerEmail = (process.env.OWNER_NOTIFICATION_EMAIL || '').trim();
-  const fromEmail = (process.env.EMAIL_FROM || 'LEE Gym <onboarding@resend.dev>').trim();
+  const fromEmail = (process.env.EMAIL_FROM || (provider === 'gmail' && gmailUser
+    ? 'LEE Gym <' + gmailUser + '>' : 'LEE Gym <onboarding@resend.dev>')).trim();
   const apiUrl = (process.env.RESEND_API_URL || DEFAULT_RESEND_API_URL).trim();
   const parsedTimeout = Number(process.env.EMAIL_TIMEOUT_MS || DEFAULT_TIMEOUT_MS);
   const timeoutMs = Number.isFinite(parsedTimeout) && parsedTimeout > 0 ? parsedTimeout : DEFAULT_TIMEOUT_MS;
   const timeZone = (process.env.EMAIL_TIMEZONE || DEFAULT_TIMEZONE).trim();
+  const senderAddress = fromEmail.match(/<([^<>]+)>\s*$/)?.[1] || fromEmail;
 
   const missing = [];
-  if (!apiKey) missing.push('RESEND_API_KEY');
-  if (!ownerEmail) missing.push('OWNER_NOTIFICATION_EMAIL');
-  else if (!EMAIL_REGEX.test(ownerEmail)) missing.push('OWNER_NOTIFICATION_EMAIL (invalid email format)');
-  if (!fromEmail) missing.push('EMAIL_FROM');
+  if (provider === 'gmail') {
+    if (!EMAIL_REGEX.test(gmailUser)) missing.push('GMAIL_USER');
+    if (gmailPassword.length !== 16 || /^(?:your|replace)/i.test(gmailPassword)) missing.push('GMAIL_APP_PASSWORD');
+  } else if (provider === 'resend') {
+    if (!apiKey || /^(?:your[_ -]|replace[_ -]|<)/i.test(apiKey)) missing.push('RESEND_API_KEY');
+  } else missing.push('EMAIL_PROVIDER');
+  if (requireOwner && !ownerEmail) missing.push('OWNER_NOTIFICATION_EMAIL');
+  else if (requireOwner && !EMAIL_REGEX.test(ownerEmail)) missing.push('OWNER_NOTIFICATION_EMAIL (invalid email format)');
+  if (!fromEmail || !EMAIL_REGEX.test(senderAddress) || /[\r\n]/.test(fromEmail)) missing.push('EMAIL_FROM (invalid sender address)');
+  if (provider === 'gmail' && senderAddress.toLowerCase() !== gmailUser.toLowerCase()) missing.push('EMAIL_FROM (must match GMAIL_USER)');
+  if (provider === 'resend' && requireSender && (!process.env.EMAIL_FROM?.trim() || /[\r\n]/.test(fromEmail) ||
+      !EMAIL_REGEX.test(senderAddress) || /@resend\.dev$/i.test(senderAddress))) {
+    missing.push('EMAIL_FROM (sender on your verified domain)');
+  }
 
   return {
     configured: missing.length === 0,
     missing,
+    provider,
+    gmailUser,
+    gmailPassword,
     apiKey,
     ownerEmail,
     fromEmail,
@@ -79,12 +97,15 @@ function getEmailConfig() {
 
 function getEmailConfigStatus() {
   const cfg = getEmailConfig();
+  const member = getEmailConfig({ requireOwner: false, requireSender: true });
   return {
     configured: cfg.configured,
     missing: cfg.missing,
-    provider: 'resend',
+    provider: cfg.provider,
     ownerEmailConfigured: Boolean(cfg.ownerEmail && EMAIL_REGEX.test(cfg.ownerEmail)),
-    fromEmailConfigured: Boolean(cfg.fromEmail)
+    fromEmailConfigured: Boolean(cfg.fromEmail),
+    memberConfirmationConfigured: member.configured,
+    memberConfirmationMissing: member.missing
   };
 }
 
@@ -95,15 +116,28 @@ function maskEmail(email) {
   return `${local.slice(0, 2)}***@${domain}`;
 }
 
+function createGmailTransport(cfg) {
+  return require('nodemailer').createTransport({
+    host: 'smtp.gmail.com',
+    port: 465,
+    secure: true,
+    auth: { user: cfg.gmailUser, pass: cfg.gmailPassword },
+    connectionTimeout: cfg.timeoutMs,
+    greetingTimeout: cfg.timeoutMs,
+    socketTimeout: cfg.timeoutMs,
+    tls: { minVersion: 'TLSv1.2' }
+  });
+}
+
 async function sendEmail({ to, subject, html, text, replyTo }) {
-  const cfg = getEmailConfig();
+  const cfg = getEmailConfig({ requireOwner: !to, requireSender: Boolean(to) });
   if (!cfg.configured) {
     const reason = `Email notifications not configured (missing: ${cfg.missing.join(', ')})`;
     console.warn(`[LEE Gym EMAIL] SKIPPED — ${reason}`);
     return {
       sent: false,
       skipped: true,
-      provider: 'resend',
+      provider: cfg.provider,
       reason
     };
   }
@@ -115,9 +149,25 @@ async function sendEmail({ to, subject, html, text, replyTo }) {
     return {
       sent: false,
       skipped: false,
-      provider: 'resend',
+      provider: cfg.provider,
       reason
     };
+  }
+
+  if (cfg.provider === 'gmail') {
+    const transport = createGmailTransport(cfg);
+    try {
+      const result = await transport.sendMail({
+        from: cfg.fromEmail, to: recipient, subject: sanitizeHeaderValue(subject), html, text,
+        ...(replyTo && EMAIL_REGEX.test(String(replyTo).trim()) ? { replyTo: sanitizeHeaderValue(replyTo, 254) } : {})
+      });
+      if (!result.accepted?.length) return { sent: false, provider: 'gmail', reason: 'Gmail did not accept the recipient.' };
+      return { sent: true, provider: 'gmail', id: result.messageId, to: maskEmail(recipient) };
+    } catch (error) {
+      const reason = error.code === 'EAUTH' ? 'Gmail authentication failed.' : 'Gmail SMTP delivery failed.';
+      console.error('[LEE Gym EMAIL] ' + reason);
+      return { sent: false, provider: 'gmail', reason };
+    } finally { transport.close(); }
   }
 
   const payload = {
@@ -286,6 +336,24 @@ async function sendRegistrationNotification(registration) {
   });
 }
 
+async function sendRegistrationConfirmation(registration) {
+  const rows = [
+    ['Registration reference', registration.registration_code],
+    ['Membership plan', registration.membership_plan],
+    ['Status', 'Pending club confirmation']
+  ];
+  const intro = 'Thank you for registering with LEE Gym, ' + registration.full_name +
+    '. We have received your membership request. Our team will contact you to confirm the next steps.';
+  const footer = 'Please keep this email for your records. Reply to this email if you have questions.';
+  return sendEmail({
+    to: registration.email,
+    subject: 'LEE Gym registration received — ' + registration.registration_code,
+    html: buildEmailLayout({ heading: 'Registration received', intro, rows, footer }),
+    text: ['LEE Gym — Registration received', '', intro, '', buildRowsText(rows), '', footer].join('\n'),
+    replyTo: process.env.OWNER_NOTIFICATION_EMAIL
+  });
+}
+
 async function sendEnquiryNotification(enquiry) {
   const cfg = getEmailConfig();
   const formattedDate = formatRegistrationDate(enquiry.created_at, cfg.timeZone);
@@ -331,7 +399,9 @@ module.exports = {
   escapeHtml,
   formatRegistrationDate,
   getEmailConfigStatus,
+  createGmailTransport,
   sendEmail,
   sendRegistrationNotification,
+  sendRegistrationConfirmation,
   sendEnquiryNotification
 };

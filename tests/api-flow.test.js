@@ -15,7 +15,7 @@ test('website API supports the membership lifecycle', { timeout: 30000 }, async 
     env: { ...process.env, NODE_ENV: 'test', PORT: String(port), HOST: '127.0.0.1',
       MONGODB_URI: 'mongodb+srv://test.mongodb.net', MONGODB_DB: 'fitzone_test',
       FITZONE_ADMIN_EMAIL: 'test@example.com', FITZONE_ADMIN_PASSWORD: 'test-password-123',
-      RESEND_API_KEY: '', OWNER_NOTIFICATION_EMAIL: '' },
+      EMAIL_PROVIDER: 'resend', RESEND_API_KEY: '', OWNER_NOTIFICATION_EMAIL: '' },
     stdio: ['ignore', 'pipe', 'pipe']
   });
   let errors = '';

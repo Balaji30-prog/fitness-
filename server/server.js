@@ -4,6 +4,12 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { URL } = require('node:url');
+const { parseEnv } = require('node:util');
+const LOCAL_EMAIL_KEYS = [
+  'EMAIL_PROVIDER', 'GMAIL_USER', 'GMAIL_APP_PASSWORD', 'EMAIL_FROM',
+  'OWNER_NOTIFICATION_EMAIL', 'RESEND_API_KEY'
+];
+const externalEmailKeys = new Set(LOCAL_EMAIL_KEYS.filter(key => process.env[key] !== undefined));
 
 // Load local .env file when present (Node 22+); does not override existing env vars.
 const ENV_FILE = path.resolve(__dirname, '..', '.env');
@@ -39,6 +45,7 @@ const {
 const {
   getEmailConfigStatus,
   sendRegistrationNotification,
+  sendRegistrationConfirmation,
   sendEnquiryNotification
 } = require('./mailer');
 
@@ -197,22 +204,23 @@ async function logAudit(adminId, action, entityType = '', entityId = '', details
   `).run(adminId || null, action, entityType, String(entityId || ''), details));
 }
 
-async function recordEmailAudit(entityType, entityId, code, result) {
+async function recordEmailAudit(entityType, entityId, code, result, audience = 'owner') {
   try {
+    const prefix = audience === 'member' ? 'member_confirmation' : 'email_notification';
     if (result && result.sent) {
       (await logAudit(
         null,
-        'email_notification_sent',
+        prefix + '_sent',
         entityType,
         entityId,
         `${code} -> sent via ${result.provider} (id: ${result.id || 'n/a'}, to: ${result.to || 'owner'})`
       ));
     } else if (result && result.skipped) {
-      (await logAudit(null, 'email_notification_skipped', entityType, entityId, `${code} -> ${result.reason}`));
+      (await logAudit(null, prefix + '_skipped', entityType, entityId, `${code} -> ${result.reason}`));
     } else {
       (await logAudit(
         null,
-        'email_notification_failed',
+        prefix + '_failed',
         entityType,
         entityId,
         `${code} -> ${result?.reason || 'Unknown error'}`
@@ -572,15 +580,32 @@ async function handleApiRequest(req, res, urlObj) {
         .prepare('SELECT * FROM registrations WHERE id = ?')
         .get(Number(info.lastInsertRowid)));
 
-      const emailResult = await sendRegistrationNotification(savedRegistration);
-      (await recordEmailAudit('registration', info.lastInsertRowid, regCode, emailResult));
+      // Registration is already saved. Email failures must not turn it into a failed submission.
+      const attempt = async (send) => {
+        try { return await send(); }
+        catch { return { sent: false, reason: 'Email processing failed.' }; }
+      };
+      const [ownerResult, memberResult] = await Promise.all([
+        attempt(() => sendRegistrationNotification(savedRegistration)),
+        attempt(async () => {
+          const limit = await db.consumeRateLimit('registration-confirmation', savedRegistration.email, 3, 60 * 60 * 1000);
+          if (!limit.allowed) return { sent: false, skipped: true, reason: 'Recipient email limit reached.' };
+          return sendRegistrationConfirmation(savedRegistration);
+        })
+      ]);
+      await Promise.all([
+        recordEmailAudit('registration', info.lastInsertRowid, regCode, ownerResult),
+        recordEmailAudit('registration', info.lastInsertRowid, regCode, memberResult, 'member')
+      ]);
 
       return sendJson(res, 201, {
         ok: true,
         id: Number(info.lastInsertRowid),
         registrationCode: regCode,
         status: 'pending',
-        message: 'Online registration stored successfully. Your membership request is pending confirmation.'
+        message: memberResult.sent
+          ? 'Registration saved. A confirmation email has been sent. Your membership request is pending club confirmation.'
+          : 'Online registration stored successfully. Your membership request is pending confirmation.'
       });
     }
 
@@ -617,7 +642,8 @@ async function handleApiRequest(req, res, urlObj) {
           active: activeMembers
         },
         planBreakdown,
-        recentActivity
+        recentActivity,
+        emailStatus: getEmailConfigStatus()
       });
     }
 
@@ -880,6 +906,20 @@ const server = http.createServer(handleRequest);
 
 async function startServer() {
   await ensureDatabase();
+  // Local setup can update .env while the development server is running.
+  // Deployment environment variables always take precedence.
+  if (require.main === module && !['production', 'test'].includes(process.env.NODE_ENV) && fs.existsSync(ENV_FILE)) {
+    fs.watchFile(ENV_FILE, { interval: 1000, persistent: false }, () => {
+      try {
+        const settings = parseEnv(fs.readFileSync(ENV_FILE, 'utf8'));
+        for (const key of LOCAL_EMAIL_KEYS) {
+          if (externalEmailKeys.has(key)) continue;
+          if (settings[key] === undefined) delete process.env[key];
+          else process.env[key] = settings[key];
+        }
+      } catch { console.warn('[FITZONE ENV] Could not reload local email settings.'); }
+    });
+  }
   server.listen(PORT, HOST, () => {
   const emailStatus = getEmailConfigStatus();
   console.log(`\nFITZONE server running at http://${HOST}:${PORT}`);
@@ -890,6 +930,7 @@ async function startServer() {
   } else {
     console.warn(`Owner email notifications: DISABLED (missing: ${emailStatus.missing.join(', ')})`);
   }
+  console.log(`Member confirmation emails: ${emailStatus.memberConfirmationConfigured ? 'ENABLED' : 'DISABLED (configure Resend and EMAIL_FROM)'}`);
   if (bootstrapInfo) {
     console.log('\n--- Initial Admin Account Created ---');
     console.log(`Email:    ${bootstrapInfo.email}`);

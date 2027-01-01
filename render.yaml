@@ -24,6 +24,6 @@ services:
       - key: OWNER_NOTIFICATION_EMAIL
         sync: false
       - key: EMAIL_FROM
-        value: "FITZONE <onboarding@resend.dev>"
+        sync: false
       - key: EMAIL_TIMEZONE
         value: "Asia/Kolkata"

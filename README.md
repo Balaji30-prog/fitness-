@@ -32,7 +32,7 @@ Existing SQLite and PostgreSQL data is not imported.
 - Admin login, session management and password changes
 - Search, status updates and CSV exports
 - Dashboard statistics and audit logs
-- Optional owner email notifications through Resend
+- Automatic registration confirmation emails and optional owner notifications through Resend
 
 ## Customization
 
@@ -54,7 +54,30 @@ automatically uses those URLs when available. The original sources remain
 available until uploaded. The command skips existing mappings on repeat runs.
 Keep the API secret on the server and out of source control.
 
-Configure optional email notifications with the variables in `.env.example`.
+## Registration emails
+
+For Gmail, set `OWNER_NOTIFICATION_EMAIL` in the private `.env` file to the
+Gmail account that should receive registration notifications. Run
+`npm run setup:gmail:web` and open http://127.0.0.1:3102/. Generate a
+Google app password for that account and enter it in the local setup form.
+The form verifies SMTP access before saving the settings. The development
+server reloads email settings automatically. Google requires 2-Step
+Verification for app passwords. Never paste the password into chat.
+
+For hosted deployments, configure `EMAIL_PROVIDER=gmail`, `GMAIL_USER`,
+`GMAIL_APP_PASSWORD`, `EMAIL_FROM` and `OWNER_NOTIFICATION_EMAIL` in the
+hosting service's private environment settings.
+
+Alternatively, for Resend
+
+Set `RESEND_API_KEY` and `EMAIL_FROM` in the private `.env` file. Use a sender
+on a domain verified in Resend, for example `LEE Gym <registrations@your-domain.com>`.
+The Resend onboarding sender cannot deliver to arbitrary members. Set
+`OWNER_NOTIFICATION_EMAIL` to receive owner notifications and member replies.
+After restarting the server, a saved registration triggers a confirmation to
+the member and an optional notification to the owner. Delivery failures and
+skips are recorded in the audit log. Registration remains saved if email fails.
+Member confirmations are limited to three per email address per hour.
 
 ## Tests
 
